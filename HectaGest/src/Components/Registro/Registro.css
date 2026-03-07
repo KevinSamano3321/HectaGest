@@ -1,0 +1,210 @@
+:root {
+  color-scheme: light;
+  --primary-green: #2e7d32;
+  --light-green: #e8f5e9;
+  --accent-green: #4caf50;
+  --text-dark: #1b5e20;
+  --bg-gradient: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #333;
+}
+
+/* --- PANTALLAS DE ACCESO (LOGIN/REGISTRO) --- */
+.main-screen {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100vw;
+  min-height: 100vh;
+  background: var(--bg-gradient);
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.wide-card {
+  background: white;
+  padding: 40px;
+  border-radius: 24px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+  width: 100%;
+  max-width: 900px;
+}
+
+.wide-card h1 {
+  color: var(--primary-green);
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px 25px;
+  text-align: left;
+}
+
+.full-width { grid-column: span 2; }
+
+.input-group label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: #333;
+  font-size: 0.9rem;
+}
+
+.input-group input, .input-group select {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #edf2f7;
+  border-radius: 10px;
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+.btn-container {
+  margin-top: 30px;
+  display: flex;
+  gap: 15px;
+}
+
+.btn-main {
+  flex: 1;
+  padding: 15px;
+  background-color: var(--primary-green);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-outline {
+  flex: 1;
+  padding: 15px;
+  background-color: transparent;
+  color: var(--primary-green);
+  border: 2px solid var(--primary-green);
+  border-radius: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* --- INTERFAZ DASHBOARD (ESTILO BOCETO CON COLORES) --- */
+.dashboard-layout {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background-color: #fff;
+}
+
+.sidebar {
+  width: 300px;
+  border-right: 3px solid #000;
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+}
+
+.sidebar-top {
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border-bottom: 3px solid #000;
+}
+
+.logo-box {
+  width: 80px; height: 80px;
+  border: 3px solid #000;
+  background-color: var(--primary-green); /* Color del primer CSS */
+  color: white;
+  border-radius: 12px;
+  display: flex; justify-content: center; align-items: center;
+  font-weight: bold;
+}
+
+.brand-name {
+  color: var(--primary-green);
+  font-weight: bold;
+  font-size: 1.2rem;
+  letter-spacing: 1px;
+}
+
+.menu-btn {
+  padding: 25px;
+  text-align: left;
+  background: none;
+  border: none;
+  border-bottom: 2px solid #000;
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #555;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.menu-btn:hover {
+  background-color: var(--light-green);
+  color: var(--primary-green);
+}
+
+.logout-btn {
+  margin-top: auto;
+  padding: 20px;
+  background: #ffebee;
+  color: #d32f2f;
+  border: none;
+  border-top: 3px solid #000;
+  font-weight: bold;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* CONTENIDO PRINCIPAL */
+.main-content { flex: 1; display: flex; flex-direction: column; }
+
+.top-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 20px 40px;
+  border-bottom: 3px solid #000;
+  background-color: #fff;
+}
+
+.welcome-text {
+  margin: 0;
+  color: var(--text-dark);
+  font-size: 1.8rem;
+  font-weight: bold;
+}
+
+.profile-icon {
+  width: 80px; height: 80px;
+  border: 3px solid #000;
+  background: var(--bg-gradient);
+  border-radius: 50%;
+  display: flex; justify-content: center; align-items: center;
+  font-weight: bold;
+  color: var(--primary-green);
+}
+
+.content-area { padding: 40px; flex: 1; background-color: #f4f7f6; }
+
+.placeholder-view {
+  border: 2px dashed var(--primary-green);
+  background-color: #fff;
+  border-radius: 20px;
+  height: 100%; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; color: #888;
+}
+
+@media (max-width: 700px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .full-width { grid-column: span 1; }
+  .sidebar { width: 80px; }
+  .brand-name, .menu-btn { display: none; }
+}
