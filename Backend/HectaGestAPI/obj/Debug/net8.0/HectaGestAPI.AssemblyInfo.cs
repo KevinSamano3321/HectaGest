@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("HectaGestAPI")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d6c699456f67bbaae13bb512a4f019c4b2ab46c2")]
 [assembly: System.Reflection.AssemblyProductAttribute("HectaGestAPI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("HectaGestAPI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -18,7 +18,7 @@ body {
   background: var(--bg-gradient);
 }
 
-/* Pantallas de Acceso */
+
 .access-screen {
   display: flex;
   justify-content: center;

@@ -1,0 +1,211 @@
+
+.terrenos-container {
+  padding: 20px;
+  text-align: left;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+
+.view-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 30px;
+  color: #333;
+}
+
+
+.terrenos-content {
+  display: flex;
+  gap: 30px;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.terrenos-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); 
+  gap: 20px;
+}
+
+.terreno-card, .add-card {
+  aspect-ratio: 1 / 1;
+  background-color: #ededed;
+  border-radius: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #333;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.terreno-card:hover, .add-card:hover {
+  background-color: #e0e0e0;
+  transform: translateY(-3px);
+}
+
+.add-card {
+  font-size: 2.5rem;
+  font-weight: bold;
+}
+
+.terreno-card.active-card {
+  border-color: #2e7d32;
+  background-color: #e8f5e9;
+  color: #1b5e20;
+}
+
+
+.detalles-box {
+  width: 380px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #ddd;
+}
+
+.detalles-header {
+  padding: 15px;
+  background-color: #f5f5f5;
+  font-weight: bold;
+  font-size: 1.1rem;
+  text-align: center;
+  border-bottom: 1px solid #eee;
+}
+
+.detalles-banner {
+  background-color: #81c784;
+  padding: 12px;
+  font-weight: 800;
+  font-size: 1rem;
+  color: #1b5e20;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.detalles-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+
+.data-group {
+  text-align: center;
+  background-color: #f9f9f9;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #eee;
+}
+
+.data-group strong {
+  display: block;
+  font-size: 0.75rem;
+  color: #666;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.data-group p {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #2e7d32;
+  margin: 0;
+}
+
+.detalles-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.detalle-item {
+  flex: 1;
+  text-align: center;
+  background-color: #f9f9f9;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #eee;
+}
+
+.detalle-item strong {
+  display: block;
+  font-size: 0.7rem;
+  color: #666;
+  margin-bottom: 3px;
+}
+
+.detalle-item p {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #333;
+  margin: 0;
+}
+
+
+.mapa-container {
+  margin-top: 5px;
+}
+
+.mapa-container strong {
+  display: block;
+  font-size: 0.75rem;
+  color: #666;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.map-frame {
+  border: 2px solid #ddd;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #eee;
+  height: 150px;
+}
+
+
+.detalles-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+.btn-action, .btn-delete {
+  padding: 12px;
+  border-radius: 30px;
+  border: none;
+  font-weight: bold;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-action {
+  background-color: #a5d6a7;
+  color: #1b5e20;
+}
+
+.btn-action:hover {
+  background-color: #81c784;
+}
+
+.btn-delete {
+  background-color: #ffebee;
+  color: #c62828;
+}
+
+.btn-delete:hover {
+  background-color: #ffcdd2;
+}

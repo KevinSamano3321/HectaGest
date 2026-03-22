@@ -1,0 +1,143 @@
+.siembras-container {
+  padding: 20px;
+  text-align: left;
+  width: 100%;
+}
+
+.view-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 30px;
+  color: #333;
+}
+
+.siembras-content {
+  display: flex;
+  gap: 30px;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.siembras-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 20px;
+}
+
+.siembra-card, .add-card {
+  aspect-ratio: 1 / 1;
+  background-color: #ededed;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.2rem;
+  font-weight: 600;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.card-icon {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+}
+
+.siembra-card.active-card {
+  border-color: #2e7d32;
+  background-color: #e8f5e9;
+}
+
+.detalles-box {
+  width: 380px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.detalles-header {
+  padding: 15px;
+  background-color: #f5f5f5;
+  font-weight: bold;
+  text-align: center;
+  border-bottom: 1px solid #eee;
+}
+
+.detalles-banner {
+  background-color: #81c784;
+  padding: 12px;
+  font-weight: 800;
+  color: #1b5e20;
+  text-align: center;
+}
+
+.detalles-body {
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.detalles-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.detalle-item p {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-top: 5px;
+}
+
+.info-seccion {
+  text-align: center;
+  background-color: #f9f9f9;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+.info-dato {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #2e7d32;
+  margin: 10px 0;
+}
+
+.badge-estado {
+  background-color: #2e7d32;
+  color: white;
+  padding: 5px 15px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+}
+
+.detalles-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.btn-action {
+  padding: 15px;
+  border-radius: 30px;
+  border: none;
+  background-color: #a5d6a7;
+  color: #1b5e20;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-delete {
+  padding: 15px;
+  border-radius: 30px;
+  border: none;
+  background-color: #ffebee;
+  color: #c62828;
+  font-weight: bold;
+  cursor: pointer;
+}
