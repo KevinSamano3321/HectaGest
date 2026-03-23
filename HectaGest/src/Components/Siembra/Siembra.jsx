@@ -70,7 +70,7 @@ export default function Siembra() {
               </div>
 
               <div className="detalles-actions">
-                <button className="btn-action">Registrar Riego</button>
+                <button className="btn-action">Registrar Imprevisto</button>
                 <button className="btn-delete">Finalizar Siembra</button>
               </div>
             </div>

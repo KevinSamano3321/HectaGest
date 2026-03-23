@@ -78,7 +78,6 @@ export default function Terreno() {
               </div>
 
               <div className="detalles-actions">
-                <button className="btn-action">Agregar Imprevisto</button>
                 <button className="btn-delete">Eliminar Terreno</button>
               </div>
             </div>

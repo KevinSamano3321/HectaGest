@@ -1,0 +1,16 @@
+# --- .NET / C# ---
+# Ignorar carpetas de compilación (los famosos .obj)
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+
+# --- Node / Frontend ---
+# Ignorar las librerías pesadas de Node
+node_modules/
+dist/
+.env
+
+# --- Generales ---
+.DS_Store
+Thumbs.db
