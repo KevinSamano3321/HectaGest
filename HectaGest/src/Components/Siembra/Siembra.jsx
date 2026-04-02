@@ -28,7 +28,7 @@ export default function Siembra() {
 
   return (
     <div className="siembras-container">
-      <h2 className="view-title">Monitoreo de Siembras</h2>
+      <h2 className="view-title">Mis siembras</h2>
       
       <div className="siembras-content">
         <div className="siembras-grid">

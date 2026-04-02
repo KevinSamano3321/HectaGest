@@ -1,27 +1,151 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './Terreno.css';
 
 export default function Terreno() {
+  const [listaTerrenos, setListaTerrenos] = useState([]);
   const [terrenoSeleccionado, setTerrenoSeleccionado] = useState(null);
+  const [cargando, setCargando] = useState(true);
 
-  const listaTerrenos = [
-    { 
-      id: 1, 
-      nombre: 'Navolato', 
-      hectareas: 18.6, 
-      largo: 500, 
-      ancho: 372,
-      mapaUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d57963.92341908615!2d-107.72979269999999!3d24.76991585!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x869631341ed052f7%3A0x6739958992e5414d!2sNavolato%2C%20Sin.!5e0!3m2!1ses-419!2smx!4v1711135000000!5m2!1ses-419!2smx"
-    },
-    { 
-      id: 2, 
-      nombre: 'Culiacán Sur', 
-      hectareas: 25.4, 
-      largo: 620, 
-      ancho: 410,
-      mapaUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d116047.47285153205!2d-107.45892557342898!3d24.78135248559635!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x86bcd72776856037%3A0xc356f937217983c2!2sCuliac%C3%A1n%20Rosales%2C%20Sin.!5e0!3m2!1ses-419!2smx!4v1710500000000"
+  // Estados para los Modales
+  const [mostrarModal, setMostrarModal] = useState(false);
+  const [mensajeModal, setMensajeModal] = useState({ titulo: '', cuerpo: '', esError: false });
+  const [preguntarBorrado, setPreguntarBorrado] = useState(false);
+  const [mostrarModalAgregar, setMostrarModalAgregar] = useState(false);
+  
+  const [editando, setEditando] = useState(false);
+
+  const [nuevoTerreno, setNuevoTerreno] = useState({
+    nombre_terreno: '',
+    total_hectareas: '',
+    metros_largo: '',
+    metros_ancho: '',
+    ubicacion: ''
+  });
+
+  const fetchTerrenos = async () => {
+    const idUsuario = localStorage.getItem('usuarioId');
+    if (!idUsuario) {
+      setCargando(false);
+      return;
     }
-  ];
+    try {
+      const response = await fetch(`http://localhost:5000/api/terrenos/${idUsuario}`);
+      if (response.ok) {
+        const data = await response.json();
+        setListaTerrenos(data);
+        if (data.length > 0) setTerrenoSeleccionado(data[0]);
+      }
+    } catch (err) {
+      console.error("Error al cargar terrenos:", err);
+    } finally {
+      setCargando(false);
+    }
+  };
+
+  const abrirModalInfo = (titulo, cuerpo, esError = false) => {
+    setMensajeModal({ titulo, cuerpo, esError });
+    setMostrarModal(true);
+  };
+
+  const cerrarModalAgregar = () => {
+    setNuevoTerreno({
+      nombre_terreno: '',
+      total_hectareas: '',
+      metros_largo: '',
+      metros_ancho: '',
+      ubicacion: ''
+    });
+    setEditando(false);
+    setMostrarModalAgregar(false);
+  };
+
+  const solicitarActualizacion = () => {
+    if (!terrenoSeleccionado) return;
+    setNuevoTerreno({
+      nombre_terreno: terrenoSeleccionado.nombre,
+      total_hectareas: terrenoSeleccionado.hectareas,
+      metros_largo: terrenoSeleccionado.largo,
+      metros_ancho: terrenoSeleccionado.ancho,
+      ubicacion: terrenoSeleccionado.mapaUrl
+    });
+    setEditando(true);
+    setMostrarModalAgregar(true);
+  };
+
+  const handleInputChange = (e) => {
+    setNuevoTerreno({ ...nuevoTerreno, [e.target.name]: e.target.value });
+  };
+
+  const guardarTerreno = async (e) => {
+    e.preventDefault();
+    const idUsuario = localStorage.getItem('usuarioId');
+
+    const datosAEnviar = {
+      IdUsuario: parseInt(idUsuario),
+      Nombre_terreno: nuevoTerreno.nombre_terreno,
+      Total_hectareas: parseFloat(nuevoTerreno.total_hectareas) || 0,
+      Metros_largo: parseFloat(nuevoTerreno.metros_largo) || 0,
+      Metros_ancho: parseFloat(nuevoTerreno.metros_ancho) || 0,
+      Ubicacion: nuevoTerreno.ubicacion || ""
+    };
+
+    try {
+      const url = editando 
+        ? `http://localhost:5000/api/terrenos/${terrenoSeleccionado.id}` 
+        : 'http://localhost:5000/api/terrenos';
+      
+      const metodo = editando ? 'PUT' : 'POST';
+
+      const response = await fetch(url, {
+        method: metodo,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(datosAEnviar)
+      });
+
+      if (response.ok) {
+        abrirModalInfo("Éxito", editando ? "Terreno actualizado con éxito" : "Terreno registrado correctamente");
+        cerrarModalAgregar(); 
+        fetchTerrenos(); 
+      } else {
+        abrirModalInfo("Error", "El servidor rechazó los datos", true);
+      }
+    } catch {
+      abrirModalInfo("Error", "Sin conexión con el servidor", true);
+    }
+  };
+
+
+  const solicitarEliminacion = () => {
+    if (!terrenoSeleccionado) return;
+    setPreguntarBorrado(true);
+  };
+
+  const ejecutarBorrado = async () => {
+    setPreguntarBorrado(false);
+    try {
+      const response = await fetch(`http://localhost:5000/api/terrenos/${terrenoSeleccionado.id}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      const data = await response.json();
+      if (response.ok) {
+        abrirModalInfo("Éxito", data.mensaje);
+        const nuevaLista = listaTerrenos.filter(t => t.id !== terrenoSeleccionado.id);
+        setListaTerrenos(nuevaLista);
+        setTerrenoSeleccionado(nuevaLista.length > 0 ? nuevaLista[0] : null);
+      } else {
+        abrirModalInfo("Atención", data.mensaje || "Error del servidor", true);
+      }
+    } catch {
+      abrirModalInfo("Error", "No hay conexión con el servidor.", true);
+    }
+  };
+
+  useEffect(() => {
+    fetchTerrenos();
+  }, []);
+
+  if (cargando) return <div className="loading">Cargando terrenos...</div>;
 
   return (
     <div className="terrenos-container">
@@ -38,7 +162,7 @@ export default function Terreno() {
               {t.nombre}
             </div>
           ))}
-          <button className="add-card">+</button>
+          <button className="add-card" onClick={() => { setEditando(false); setMostrarModalAgregar(true); }}>+</button>
         </div>
 
         {terrenoSeleccionado && (
@@ -49,7 +173,7 @@ export default function Terreno() {
             <div className="detalles-body">
               <div className="data-group">
                 <strong>TOTAL DE HECTÁREAS</strong>
-                <p>{terrenoSeleccionado.hectareas} Hectareas</p>
+                <p>{terrenoSeleccionado.hectareas} Hectáreas</p>
               </div>
 
               <div className="detalles-row">
@@ -66,24 +190,80 @@ export default function Terreno() {
               <div className="mapa-container">
                 <strong>UBICACIÓN GEOGRÁFICA</strong>
                 <div className="map-frame">
-                  <iframe 
-                    src={terrenoSeleccionado.mapaUrl}
-                    width="100%" 
-                    height="150" 
-                    style={{ border: 0, borderRadius: '10px' }} 
-                    allowFullScreen="" 
-                    loading="lazy"
-                  ></iframe>
+                  {terrenoSeleccionado.mapaUrl && terrenoSeleccionado.mapaUrl.includes("google.com/maps") ? (
+                    <iframe 
+                      src={terrenoSeleccionado.mapaUrl}
+                      width="100%" height="100%" style={{ border: 0 }} 
+                      allowFullScreen="" loading="lazy"
+                    ></iframe>
+                  ) : (
+                    <div className="no-map-msg" style={{display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', textAlign: 'center', color: '#666'}}>
+                      Ubicación no disponible
+                    </div>
+                  )}
                 </div>
               </div>
 
               <div className="detalles-actions">
-                <button className="btn-delete">Eliminar Terreno</button>
+                <button className="btn-update" onClick={solicitarActualizacion}>Actualizar Terreno</button>
+                <button className="btn-delete" onClick={solicitarEliminacion}>Eliminar Terreno</button>
               </div>
             </div>
           </div>
         )}
       </div>
+
+      {preguntarBorrado && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h3>¿Eliminar terreno?</h3>
+            <p>¿Estás seguro de que deseas eliminar <strong>{terrenoSeleccionado?.nombre}</strong>? Esta acción no se puede deshacer.</p>
+            <div className="modal-buttons-row">
+              <button type="button" className="btn-modal-cancel" onClick={() => setPreguntarBorrado(false)}>Cancelar</button>
+              <button type="button" className="btn-modal-ok btn-danger-ok" onClick={ejecutarBorrado}>Eliminar</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {mostrarModalAgregar && (
+        <div className="modal-overlay">
+          <div className="modal-content modal-registro-terreno">
+            <h3>{editando ? 'Actualizar Terreno' : 'Registrar Nuevo Terreno'}</h3>
+            <form onSubmit={guardarTerreno} className="form-agregar" autoComplete="off">
+              <input type="text" name="nombre_terreno" placeholder="Nombre del Terreno" required onChange={handleInputChange} value={nuevoTerreno.nombre_terreno} />
+              <input type="number" step="0.01" name="total_hectareas" placeholder="Total Hectáreas" required onChange={handleInputChange} value={nuevoTerreno.total_hectareas} />
+              <div className="form-row">
+                <input type="number" step="0.01" name="metros_largo" placeholder="Largo (m)" required onChange={handleInputChange} value={nuevoTerreno.metros_largo} />
+                <input type="number" step="0.01" name="metros_ancho" placeholder="Ancho (m)" required onChange={handleInputChange} value={nuevoTerreno.metros_ancho} />
+              </div>
+              <input type="text" name="ubicacion" placeholder="Link 'src' de Google Maps (Iframe)" onChange={handleInputChange} value={nuevoTerreno.ubicacion} />
+              
+              <div className="modal-buttons-row">
+                <button type="button" className="btn-modal-cancel" onClick={cerrarModalAgregar}>Cancelar</button>
+                <button type="submit" className="btn-modal-ok">{editando ? 'Actualizar' : 'Guardar Terreno'}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {mostrarModal && (
+        <div className="modal-overlay" style={{ zIndex: 3000 }}>
+          <div className={`modal-content ${mensajeModal.esError ? 'modal-error-style' : 'modal-success-style'}`}>
+            <h3>{mensajeModal.titulo}</h3>
+            <p>{mensajeModal.cuerpo}</p>
+            <button 
+              type="button" 
+              className="btn-modal-ok" 
+              onClick={() => setMostrarModal(false)}
+              style={{ width: '100%', marginTop: '20px' }}
+            >
+              Aceptar
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

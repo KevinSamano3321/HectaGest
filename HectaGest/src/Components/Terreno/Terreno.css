@@ -1,11 +1,11 @@
 
 .terrenos-container {
-  padding: 20px;
+  margin-top: -50px;
+  padding: 10px;
   text-align: left;
   width: 100%;
   box-sizing: border-box;
 }
-
 
 .view-title {
   font-size: 2rem;
@@ -201,6 +201,25 @@
   background-color: #81c784;
 }
 
+.btn-update {
+  padding: 12px;
+  border-radius: 30px;
+  border: none;
+  font-weight: bold;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  background-color: #e3f2fd; 
+  color: #1976d2;        
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.btn-update:hover {
+  background-color: #bbdefb;
+  transform: translateY(-2px);
+}
+
 .btn-delete {
   background-color: #ffebee;
   color: #c62828;
@@ -208,4 +227,110 @@
 
 .btn-delete:hover {
   background-color: #ffcdd2;
+}
+
+.modal-overlay {
+    position: fixed; 
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5); 
+    display: flex;
+    justify-content: center; 
+    align-items: center;     
+    z-index: 9999; 
+}
+
+.modal-content {
+    background-color: white;
+    padding: 30px;
+    border-radius: 20px;
+    width: 450px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+@keyframes popIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-buttons-row {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+
+.btn-modal-cancel, .btn-modal-ok {
+    flex: 1; 
+    padding: 12px 20px;
+    border-radius: 25px;
+    border: none;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+
+.btn-modal-cancel {
+    background-color: #f0f0f0;
+    color: #555;
+}
+
+.btn-modal-cancel:hover {
+    background-color: #e0e0e0;
+}
+
+
+.btn-modal-ok {
+    background-color: #2e7d32; 
+    color: white;
+}
+
+.btn-modal-ok:hover {
+    background-color: #1b5e20;
+    box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+}
+
+.modal-buttons-row {
+    display: flex;
+    gap: 15px;
+    margin-top: 25px;
+    width: 100%;
+}
+.form-agregar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.form-agregar input {
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 1rem;
+  outline: none;
+}
+
+.form-agregar input:focus {
+  border-color: #2e7d32;
+  box-shadow: 0 0 5px rgba(46, 125, 50, 0.2);
+}
+
+.form-row {
+  display: flex;
+  gap: 10px;
+}
+
+.form-row input {
+  flex: 1;
+}
+
+.modal-registro-terreno {
+  width: 500px; /* Un poco más ancho para el formulario */
 }

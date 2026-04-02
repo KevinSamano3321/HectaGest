@@ -13,7 +13,7 @@ body {
   color: #333;
 }
 
-/* --- PANTALLAS DE ACCESO (LOGIN/REGISTRO) --- */
+
 .main-screen {
   display: flex;
   justify-content: center;
@@ -94,7 +94,6 @@ body {
   cursor: pointer;
 }
 
-/* --- INTERFAZ DASHBOARD (ESTILO BOCETO CON COLORES) --- */
 .dashboard-layout {
   display: flex;
   width: 100vw;
@@ -121,7 +120,7 @@ body {
 .logo-box {
   width: 80px; height: 80px;
   border: 3px solid #000;
-  background-color: var(--primary-green); /* Color del primer CSS */
+  background-color: var(--primary-green);
   color: white;
   border-radius: 12px;
   display: flex; justify-content: center; align-items: center;
@@ -185,7 +184,7 @@ body {
 .profile-icon {
   width: 80px; height: 80px;
   border: 3px solid #000;
-  background: var(--bg-gradient); /* Degradado del primer CSS */
+  background: var(--bg-gradient);
   border-radius: 50%;
   display: flex; justify-content: center; align-items: center;
   font-weight: bold;
