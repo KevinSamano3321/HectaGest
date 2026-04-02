@@ -4,11 +4,12 @@ import './Principal.css';
 import logoHectagest from '../../assets/Logo.png';
 import Terreno from '../Terreno/Terreno';
 import Siembra from '../Siembra/Siembra';
+import ConsultarPrecios from "../Consultar precios/ConsultarPrecios.jsx";
 
 export default function Principal() {
   const navigate = useNavigate();
   const [seccionActiva, setSeccionActiva] = useState('inicio');
-  
+
   const [nombreUsuario, setNombreUsuario] = useState(localStorage.getItem('usuarioNombre') || 'Kevin');
   const [mostrarModalPerfil, setMostrarModalPerfil] = useState(false);
   const [mensajePerfil, setMensajePerfil] = useState({ titulo: '', cuerpo: '', esError: false });
@@ -22,7 +23,6 @@ export default function Principal() {
     fecha_nacimiento: '',
     correo: ''
   });
-
 
   const inicial = nombreUsuario.charAt(0).toUpperCase();
 
@@ -49,7 +49,7 @@ export default function Principal() {
       if (response.ok) {
         localStorage.setItem('usuarioNombre', perfil.nombre);
         setNombreUsuario(perfil.nombre);
-        
+
         setMensajePerfil({ titulo: "Éxito", cuerpo: "Perfil actualizado correctamente", esError: false });
         setMostrarAviso(true);
         setMostrarModalPerfil(false);
@@ -64,79 +64,82 @@ export default function Principal() {
   };
 
   return (
-    <div className="dashboard-layout">
-      <aside className="sidebar">
-        <div className="sidebar-header">
-          <div className="logo-container">
-            <img src={logoHectagest} alt="Logo HectaGest" className="main-logo" />
-          </div>
-          <h2 className="brand-title">HECTAGEST</h2>
-        </div>
-        
-        <nav className="sidebar-menu">
-          <button className={`menu-item ${seccionActiva === 'inicio' ? 'active' : ''}`} onClick={() => setSeccionActiva('inicio')}>Inicio</button>
-          <button className={`menu-item ${seccionActiva === 'terreno' ? 'active' : ''}`} onClick={() => setSeccionActiva('terreno')}>Terrenos</button>
-          <button className={`menu-item ${seccionActiva === 'siembra' ? 'active' : ''}`} onClick={() => setSeccionActiva('siembra')}>Siembras</button>
-          <button className="menu-item">Estadísticas</button>
-          <button className="menu-item">Consultar precios</button>
-        </nav>
-
-        <button className="logout-btn" onClick={() => navigate('/')}>Cerrar Sesión</button>
-      </aside>
-
-      <main className="main-content">
-        <header className="content-header">
-          <div className="welcome-box">
-            <h1>Bienvenido, <span>{nombreUsuario}</span></h1>
-          </div>
-          <div className="user-profile">
-            <button className="profile-avatar-btn" onClick={abrirModalPerfil}>
-              {inicial}
-            </button>
-          </div>
-        </header>
-        
-        <div className="dashboard-body">
-          {seccionActiva === 'inicio' && (
-            <div className="empty-state-card">
-              <div className="icon-placeholder">🌿</div>
+      <div className="dashboard-layout">
+        <aside className="sidebar">
+          <div className="sidebar-header">
+            <div className="logo-container">
+              <img src={logoHectagest} alt="Logo HectaGest" className="main-logo" />
             </div>
-          )}
+            <h2 className="brand-title">HECTAGEST</h2>
+          </div>
 
-          {seccionActiva === 'terreno' && <Terreno />}
-          {seccionActiva === 'siembra' && <Siembra />}
-        </div>
-      </main>
+          <nav className="sidebar-menu">
+            <button className={`menu-item ${seccionActiva === 'inicio' ? 'active' : ''}`} onClick={() => setSeccionActiva('inicio')}>Inicio</button>
+            <button className={`menu-item ${seccionActiva === 'terreno' ? 'active' : ''}`} onClick={() => setSeccionActiva('terreno')}>Terrenos</button>
+            <button className={`menu-item ${seccionActiva === 'siembra' ? 'active' : ''}`} onClick={() => setSeccionActiva('siembra')}>Siembras</button>
+            <button className="menu-item">Estadísticas</button>
+            {/* Botón actualizado para abrir la vista de Consultar Precios */}
+            <button className={`menu-item ${seccionActiva === 'precios' ? 'active' : ''}`} onClick={() => setSeccionActiva('precios')}>Consultar precios</button>
+          </nav>
 
-      {/* --- MODAL EDITAR PERFIL --- */}
-      {mostrarModalPerfil && (
-        <div className="modal-overlay">
-          <div className="modal-content modal-registro-terreno">
-            <h3>Editar Mi Perfil</h3>
-            <form onSubmit={guardarPerfil} className="form-agregar" autoComplete="off">
-              <input type="text" placeholder="Nombre" value={perfil.nombre} required onChange={(e) => setPerfil({...perfil, nombre: e.target.value})} />
-              <input type="text" placeholder="Apellidos" value={perfil.apellidos} required onChange={(e) => setPerfil({...perfil, apellidos: e.target.value})} />
-              <input type="email" placeholder="Correo Electrónico" value={perfil.correo} required onChange={(e) => setPerfil({...perfil, correo: e.target.value})} />
-              <input type="text" placeholder="Número Celular" value={perfil.numero_celular} onChange={(e) => setPerfil({...perfil, numero_celular: e.target.value})} />
-              
-              <div className="modal-buttons-row">
-                <button type="button" className="btn-modal-cancel" onClick={() => setMostrarModalPerfil(false)}>Cancelar</button>
-                <button type="submit" className="btn-modal-ok">Guardar Cambios</button>
+          <button className="logout-btn" onClick={() => navigate('/')}>Cerrar Sesión</button>
+        </aside>
+
+        <main className="main-content">
+          <header className="content-header">
+            <div className="welcome-box">
+              <h1>Bienvenido, <span>{nombreUsuario}</span></h1>
+            </div>
+            <div className="user-profile">
+              <button className="profile-avatar-btn" onClick={abrirModalPerfil}>
+                {inicial}
+              </button>
+            </div>
+          </header>
+
+          <div className="dashboard-body">
+            {seccionActiva === 'inicio' && (
+                <div className="empty-state-card">
+                  <div className="icon-placeholder">🌿</div>
+                </div>
+            )}
+
+            {seccionActiva === 'terreno' && <Terreno />}
+            {seccionActiva === 'siembra' && <Siembra />}
+            {/* Componente añadido al renderizado */}
+            {seccionActiva === 'precios' && <ConsultarPrecios />}
+          </div>
+        </main>
+
+        {/* --- MODAL EDITAR PERFIL --- */}
+        {mostrarModalPerfil && (
+            <div className="modal-overlay">
+              <div className="modal-content modal-registro-terreno">
+                <h3>Editar Mi Perfil</h3>
+                <form onSubmit={guardarPerfil} className="form-agregar" autoComplete="off">
+                  <input type="text" placeholder="Nombre" value={perfil.nombre} required onChange={(e) => setPerfil({...perfil, nombre: e.target.value})} />
+                  <input type="text" placeholder="Apellidos" value={perfil.apellidos} required onChange={(e) => setPerfil({...perfil, apellidos: e.target.value})} />
+                  <input type="email" placeholder="Correo Electrónico" value={perfil.correo} required onChange={(e) => setPerfil({...perfil, correo: e.target.value})} />
+                  <input type="text" placeholder="Número Celular" value={perfil.numero_celular} onChange={(e) => setPerfil({...perfil, numero_celular: e.target.value})} />
+
+                  <div className="modal-buttons-row">
+                    <button type="button" className="btn-modal-cancel" onClick={() => setMostrarModalPerfil(false)}>Cancelar</button>
+                    <button type="submit" className="btn-modal-ok">Guardar Cambios</button>
+                  </div>
+                </form>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+            </div>
+        )}
 
-      {mostrarAviso && (
-        <div className="modal-overlay" style={{zIndex: 5000}}>
-          <div className={`modal-content ${mensajePerfil.esError ? 'modal-error-style' : 'modal-success-style'}`}>
-            <h3>{mensajePerfil.titulo}</h3>
-            <p>{mensajePerfil.cuerpo}</p>
-            <button className="btn-modal-ok" onClick={() => setMostrarAviso(false)}>Aceptar</button>
-          </div>
-        </div>
-      )}
-    </div>
+        {mostrarAviso && (
+            <div className="modal-overlay" style={{zIndex: 5000}}>
+              <div className={`modal-content ${mensajePerfil.esError ? 'modal-error-style' : 'modal-success-style'}`}>
+                <h3>{mensajePerfil.titulo}</h3>
+                <p>{mensajePerfil.cuerpo}</p>
+                <button className="btn-modal-ok" onClick={() => setMostrarAviso(false)}>Aceptar</button>
+              </div>
+            </div>
+        )}
+      </div>
   );
 }

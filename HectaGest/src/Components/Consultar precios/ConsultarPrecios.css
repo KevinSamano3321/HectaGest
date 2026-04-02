@@ -1,0 +1,153 @@
+.precios-container {
+    margin-top: -20px;
+    padding: 10px;
+}
+
+.filtros-top {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    align-items: flex-end;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+}
+
+.input-group label {
+    font-weight: 600;
+    color: #1b5e20;
+}
+
+.input-group select, .input-group input {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+    background-color: #fff;
+}
+
+.input-group select:focus, .input-group input:focus {
+    border-color: #2e7d32;
+    outline: none;
+}
+
+.precios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.precio-card {
+    background-color: #ededed;
+    border-radius: 15px;
+    border: 2px solid #000000;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    transition: 0.2s;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.precio-card:hover {
+    transform: translateY(-3px);
+    background-color: #e0e0e0;
+}
+
+.precio-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 10px;
+}
+
+.precio-titulo {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #333;
+    margin: 0;
+}
+
+.precio-fecha {
+    font-size: 0.85rem;
+    color: #fff;
+    background: #2e7d32;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.precio-ruta {
+    font-size: 0.95rem;
+    color: #444;
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+.precio-ruta strong {
+    color: #2e7d32;
+}
+
+.precio-valor {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #1b5e20;
+    text-align: center;
+    margin: 15px 0;
+}
+
+.btn-historial {
+    margin-top: auto;
+    background: white;
+    color: #000;
+    border: 2px solid #000;
+    padding: 12px;
+    border-radius: 25px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+    width: 100%;
+}
+
+.btn-historial:hover {
+    background: #2e7d32;
+    color: white;
+    border-color: #2e7d32;
+}
+
+/* Modal de Historial Extendido */
+.modal-historial {
+    width: 900px; /* Un poco más ancho para que la gráfica se vea bien */
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.tabla-historial {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.tabla-historial th, .tabla-historial td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+}
+
+.tabla-historial th {
+    background-color: #f2f2f2;
+    color: #333;
+    font-weight: bold;
+    position: sticky;
+    top: 0;
+}

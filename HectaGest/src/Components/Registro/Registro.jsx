@@ -15,7 +15,7 @@ export default function Registro() {
     contrasena: ''
   });
 
-  const handleChange = (e) => {
+  const handleChange = (e) => {1
     setFormData({ 
       ...formData, 
       [e.target.name]: e.target.value 
@@ -53,7 +53,7 @@ export default function Registro() {
         <h1>Registrar Usuario</h1>
         <form className="form-grid" onSubmit={handleSubmit}>
           
-          <div className="input-group">
+          <div className="input-group">Crecimiento
             <label>Nombre</label>
             <input 
               name="nombre" 
