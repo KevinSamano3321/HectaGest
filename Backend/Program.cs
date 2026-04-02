@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using System.Text.Json.Serialization;
+using System;
+using System.Collections.Generic;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -119,7 +121,6 @@ public class TerrenosController : ControllerBase
             var lista = new List<object>();
             using (var conn = ConexionDB.CrearConexion()) {
                 conn.Open();
-                // Incluimos la columna 'ocupado'
                 string sql = "SELECT idterreno, nombre_terreno, total_hectareas, metros_largo, metros_ancho, ubicacion, ocupado FROM terrenos WHERE idusuario = @uid";
                 using (var cmd = new NpgsqlCommand(sql, conn)) {
                     cmd.Parameters.AddWithValue("uid", idUsuario);
@@ -132,7 +133,7 @@ public class TerrenosController : ControllerBase
                                 largo = Convert.ToDouble(reader["metros_largo"]),
                                 ancho = Convert.ToDouble(reader["metros_ancho"]),
                                 mapaUrl = reader["ubicacion"]?.ToString() ?? "",
-                                ocupado = Convert.ToBoolean(reader["ocupado"]) // Booleano para React
+                                ocupado = Convert.ToBoolean(reader["ocupado"])
                             });
                         }
                     }
@@ -156,7 +157,6 @@ public class TerrenosController : ControllerBase
                     nuevoId = Convert.ToInt32(cmdId.ExecuteScalar());
                 }
 
-                // Por defecto ocupado es false al crear
                 string sql = @"INSERT INTO terrenos (idterreno, idusuario, nombre_terreno, total_hectareas, metros_largo, metros_ancho, ubicacion, ocupado) 
                                VALUES (@id, @uid, @nom, @hect, @largo, @ancho, @ubi, FALSE)";
 
@@ -310,42 +310,165 @@ public class SiembrasController : ControllerBase
     }
 
     [HttpDelete("{id}")]
-public IActionResult FinalizarSiembra(int id)
-{
-    try
+    public IActionResult FinalizarSiembra(int id)
     {
-        using (var conn = ConexionDB.CrearConexion())
+        try
         {
-            conn.Open();
-            // 1. Obtener Terreno para liberarlo (Usando idsiembra)
-            string sqlT = "SELECT idterreno FROM siembras WHERE idsiembra = @id";
-            int idT;
-            using (var cmdT = new NpgsqlCommand(sqlT, conn)) { 
-                cmdT.Parameters.AddWithValue("id", id);
-                idT = Convert.ToInt32(cmdT.ExecuteScalar()); 
-            }
+            using (var conn = ConexionDB.CrearConexion())
+            {
+                conn.Open();
+                // 1. Obtener Terreno para liberarlo (Usando idsiembra)
+                string sqlT = "SELECT idterreno FROM siembras WHERE idsiembra = @id";
+                
+                int idT;
+                using (var cmdT = new NpgsqlCommand(sqlT, conn)) { 
+                    cmdT.Parameters.AddWithValue("id", id);
+                    idT = Convert.ToInt32(cmdT.ExecuteScalar()); 
+                }
 
-            // 2. Eliminar Siembra (Usando idsiembra)
-            string sqlD = "DELETE FROM siembras WHERE idsiembra = @id";
-            using (var cmdD = new NpgsqlCommand(sqlD, conn)) {
-                cmdD.Parameters.AddWithValue("id", id);
-                cmdD.ExecuteNonQuery();
-            }
+                // 2. Eliminar Siembra (Usando idsiembra)
+                string sqlD = "DELETE FROM siembras WHERE idsiembra = @id";
+                using (var cmdD = new NpgsqlCommand(sqlD, conn)) {
+                    cmdD.Parameters.AddWithValue("id", id);
+                    cmdD.ExecuteNonQuery();
+                }
 
-            // 3. Liberar Terreno
-            string sqlL = "UPDATE terrenos SET ocupado = FALSE WHERE idterreno = @tid";
-            using (var cmdL = new NpgsqlCommand(sqlL, conn)) {
-                cmdL.Parameters.AddWithValue("tid", idT);
-                cmdL.ExecuteNonQuery();
+                // 3. Liberar Terreno
+                string sqlL = "UPDATE terrenos SET ocupado = FALSE WHERE idterreno = @tid";
+                using (var cmdL = new NpgsqlCommand(sqlL, conn)) {
+                    cmdL.Parameters.AddWithValue("tid", idT);
+                    cmdL.ExecuteNonQuery();
+                }
             }
+            return Ok(new { mensaje = "Siembra finalizada y terreno liberado." });
         }
-        return Ok(new { mensaje = "Siembra finalizada y terreno liberado." });
-    }
-    catch (Exception ex) { 
-        // Imprimimos el error para que sepas qué columna falló si vuelve a pasar
-        return BadRequest(new { error = ex.Message }); 
+        catch (Exception ex) { 
+            return BadRequest(new { error = ex.Message }); 
+        }
     }
 }
+
+// --- CONTROLADOR DE PRECIOS SNIIM ---
+[ApiController]
+[Route("api/[controller]")]
+public class PreciosController : ControllerBase
+{
+    // 1. Obtener la lista de productos para llenar el Select
+    [HttpGet("productos")]
+    public IActionResult GetProductos()
+    {
+        try {
+            var lista = new List<object>();
+            using (var conn = ConexionDB.CrearConexion()) {
+                conn.Open();
+                string sql = "SELECT id, nombre FROM productos ORDER BY nombre ASC"; 
+                using (var cmd = new NpgsqlCommand(sql, conn))
+                using (var reader = cmd.ExecuteReader()) {
+                    while (reader.Read()) {
+                        lista.Add(new {
+                            id = Convert.ToInt32(reader["id"]),
+                            nombre = reader["nombre"].ToString()
+                        });
+                    }
+                }
+            }
+            return Ok(lista);
+        } catch (Exception ex) { return BadRequest(new { error = ex.Message }); }
+    }
+
+    // 2. Obtener el resumen reciente (últimos datos cargados del producto)
+    [HttpGet("resumen-semanal/{productoId}")]
+    public IActionResult GetResumenSemanal(int productoId)
+    {
+        try
+        {
+            var lista = new List<object>();
+            using (var conn = ConexionDB.CrearConexion())
+            {
+                conn.Open();
+                string sql = @"
+                    SELECT hp.id, 
+                           TO_CHAR(hp.fecha_reporte, 'DD/MM/YYYY') as fecha, 
+                           hp.presentacion_kg, 
+                           hp.origen_estado, 
+                           (d.estado || ' (' || d.nombre_mercado || ')') as destino_completo, 
+                           hp.precio_frec
+                    FROM historico_precios hp
+                    JOIN destinos d ON hp.destino_id = d.id
+                    WHERE hp.producto_id = @pid
+                    ORDER BY hp.fecha_reporte DESC
+                    LIMIT 30";
+
+                using (var cmd = new NpgsqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("pid", productoId);
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            lista.Add(new {
+                                id = Convert.ToInt32(reader["id"]),
+                                fecha = reader["fecha"].ToString(),
+                                presentacion = reader["presentacion_kg"].ToString() + " Kg",
+                                origen = reader["origen_estado"].ToString(),
+                                destino = reader["destino_completo"].ToString(),
+                                precio_frec = reader["precio_frec"] != DBNull.Value ? Convert.ToDouble(reader["precio_frec"]) : 0.0
+                            });
+                        }
+                    }
+                }
+            }
+            return Ok(lista);
+        }
+        catch (Exception ex) { return BadRequest(new { error = ex.Message }); }
+    }
+
+    // 3. Obtener el historial completo filtrado para la gráfica y la tabla del Modal
+    [HttpGet("historial/{productoId}")]
+    public IActionResult GetHistorial(int productoId, [FromQuery] string origen, [FromQuery] string destino)
+    {
+        try
+        {
+            var lista = new List<object>();
+            using (var conn = ConexionDB.CrearConexion())
+            {
+                conn.Open();
+                string sql = @"
+                    SELECT TO_CHAR(hp.fecha_reporte, 'DD/MM/YYYY') as fecha, 
+                           hp.precio_min, 
+                           hp.precio_max, 
+                           hp.precio_frec
+                    FROM historico_precios hp
+                    JOIN destinos d ON hp.destino_id = d.id
+                    WHERE hp.producto_id = @pid 
+                      AND hp.origen_estado = @origen 
+                      AND (d.estado || ' (' || d.nombre_mercado || ')') = @destino
+                    ORDER BY hp.fecha_reporte ASC";
+
+                using (var cmd = new NpgsqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("pid", productoId);
+                    cmd.Parameters.AddWithValue("origen", origen);
+                    cmd.Parameters.AddWithValue("destino", destino);
+
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            lista.Add(new {
+                                fecha = reader["fecha"].ToString(),
+                                min = reader["precio_min"] != DBNull.Value ? Convert.ToDouble(reader["precio_min"]) : 0.0,
+                                max = reader["precio_max"] != DBNull.Value ? Convert.ToDouble(reader["precio_max"]) : 0.0,
+                                frec = reader["precio_frec"] != DBNull.Value ? Convert.ToDouble(reader["precio_frec"]) : 0.0
+                            });
+                        }
+                    }
+                }
+            }
+            return Ok(lista);
+        }
+        catch (Exception ex) { return BadRequest(new { error = ex.Message }); }
+    }
 }
 
 // --- MODELOS ---
