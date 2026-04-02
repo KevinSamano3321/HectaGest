@@ -153,17 +153,21 @@ export default function Terreno() {
       
       <div className="terrenos-content">
         <div className="terrenos-grid">
-          {listaTerrenos.map((t) => (
-            <div 
-              key={t.id} 
-              className={`terreno-card ${terrenoSeleccionado?.id === t.id ? 'active-card' : ''}`}
-              onClick={() => setTerrenoSeleccionado(t)}
-            >
-              {t.nombre}
-            </div>
-          ))}
-          <button className="add-card" onClick={() => { setEditando(false); setMostrarModalAgregar(true); }}>+</button>
+  {listaTerrenos.map((t) => (
+          <div 
+            key={t.id} 
+            className={`terreno-card ${terrenoSeleccionado?.id === t.id ? 'active-card' : ''}`}
+            onClick={() => setTerrenoSeleccionado(t)}
+          >
+            {t.nombre}
+          </div>
+        ))}
+        
+        {/* Usamos div para que el navegador no le meta paddings de botón */}
+        <div className="add-card" onClick={() => { setEditando(false); setMostrarModalAgregar(true); }}>
+          +
         </div>
+      </div>
 
         {terrenoSeleccionado && (
           <div className="detalles-box">

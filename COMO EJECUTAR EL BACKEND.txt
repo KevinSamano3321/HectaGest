@@ -1,0 +1,3 @@
+Lo que tiene que hacer es en una pantalla aparte de cmd pondras la ruta hasta estar dentro de la carpeta Backend,
+dentro de ella ejecutaras el comando "dotnet run", te aparecera unos comentarios que dicen info y cosas asi, y con
+eso sabras que esta escuchando el server.

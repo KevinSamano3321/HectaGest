@@ -1,144 +1,129 @@
-.siembras-container {
-  margin-top: -50px;
-  padding: 20px;
-  text-align: left;
-  width: 100%;
+.siembras-container { margin-top: -50px; padding: 10px; }
+.view-title { font-size: 1.8rem; font-weight: 700; color: #333; margin-bottom: 25px; }
+.siembras-content { display: flex; gap: 25px; align-items: flex-start; }
+
+.siembras-grid { 
+  flex: 1; 
+  display: grid; 
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); 
+  gap: 8px; 
 }
 
-.view-title {
-  font-size: 2rem;
-  font-weight: 700;
-  margin-bottom: 30px;
-  color: #333;
-}
-
-.siembras-content {
-  display: flex;
-  gap: 30px;
-  align-items: flex-start;
-  width: 100%;
-}
-
-.siembras-grid {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 20px;
-}
-
+/* TARJETAS CON BORDE NEGRO IGUAL QUE TERRENOS */
 .siembra-card, .add-card {
   aspect-ratio: 1 / 1;
   background-color: #ededed;
-  border-radius: 20px;
+  border-radius: 15px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  font-size: 1.2rem;
-  font-weight: 600;
-  border: 3px solid transparent;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #333;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: 0.2s;
+  border: 2px solid #000000; 
+  padding: 15px;
+  text-align: center;
+  box-sizing: border-box;
 }
 
-.card-icon {
-  font-size: 2.5rem;
-  margin-bottom: 10px;
+.siembra-card:hover, .add-card:hover { 
+  transform: translateY(-3px); 
+  background: #e0e0e0; 
+  border-color: #000000;
 }
 
 .siembra-card.active-card {
-  border-color: #2e7d32;
-  background-color: #e8f5e9;
+  background: linear-gradient(135deg, #2e7d32, #4caf50);
+  color: white;
+  border: 2px solid #000000;
 }
 
-.detalles-box {
-  width: 380px;
-  background: white;
-  border-radius: 15px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
+.add-card { 
+  font-size: 3rem; 
+  color: #000000; 
+  border: 2px dashed #000000; 
+  background: none; 
 }
 
-.detalles-header {
-  padding: 15px;
-  background-color: #f5f5f5;
-  font-weight: bold;
-  text-align: center;
-  border-bottom: 1px solid #eee;
-}
+/* PANEL DERECHA (Mismo ancho que terrenos) */
+.detalles-box { width: 330px; background: white; border-radius: 15px; border: 1px solid #ddd; overflow: hidden; }
+.detalles-header { padding: 12px; background: #f5f5f5; font-weight: bold; text-align: center; }
+.detalles-banner { background: #81c784; padding: 10px; color: #1b5e20; font-weight: 800; text-align: center; font-size: 0.85rem; }
+.detalles-body { padding: 15px; display: flex; flex-direction: column; gap: 12px; }
 
-.detalles-banner {
-  background-color: #81c784;
-  padding: 12px;
-  font-weight: 800;
-  color: #1b5e20;
-  text-align: center;
-}
-
-.detalles-body {
-  padding: 25px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.detalles-row {
-  display: flex;
-  justify-content: space-between;
-}
-
-.detalle-item p {
-  font-size: 1.2rem;
-  font-weight: 700;
-  margin-top: 5px;
-}
+.detalles-row { display: flex; gap: 10px; justify-content: space-between; }
+.detalle-item { flex: 1; text-align: center; background: #f9f9f9; padding: 8px; border-radius: 8px; }
+.detalle-item p { margin: 0; font-weight: bold; }
 
 .info-seccion {
   text-align: center;
   background-color: #f9f9f9;
   padding: 15px;
   border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .info-dato {
-  font-size: 1.6rem;
+  font-size: 1.4rem;
   font-weight: 800;
   color: #2e7d32;
-  margin: 10px 0;
+  margin: 2px 0;
 }
 
 .badge-estado {
   background-color: #2e7d32;
   color: white;
-  padding: 5px 15px;
+  padding: 4px 12px;
   border-radius: 20px;
   font-size: 0.8rem;
+  align-self: center;
 }
 
-.detalles-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
+/* BOTONES AJUSTADOS AL TAMAÑO DE TERRENOS */
+.detalles-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 5px; }
 
-.btn-action {
-  padding: 15px;
-  border-radius: 30px;
+.btn-update {
+  background: linear-gradient(135deg, #1976d2, #42a5f5);
+  color: white;
+  padding: 12px; /* Reducido para que no sean tan grandes */
+  border-radius: 25px;
   border: none;
-  background-color: #a5d6a7;
-  color: #1b5e20;
   font-weight: bold;
   cursor: pointer;
+  width: 100%;
+  transition: 0.2s;
 }
+
+.btn-update:hover { transform: translateY(-2px); opacity: 0.9; }
 
 .btn-delete {
-  padding: 15px;
-  border-radius: 30px;
-  border: none;
-  background-color: #ffebee;
+  background: #fff1f0;
   color: #c62828;
+  padding: 12px; /* Reducido para que no sean tan grandes */
+  border-radius: 25px;
+  border: 1px solid #ffcdd2;
   font-weight: bold;
   cursor: pointer;
+  width: 100%;
+  transition: 0.2s;
+}
+
+.btn-delete:hover { background: #ffebee; transform: translateY(-2px); }
+
+/* MODALES CON DESENFOQUE */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(10px);
+  display: flex; justify-content: center; align-items: center; z-index: 9999;
+}
+
+.modal-content { 
+  background: white; padding: 40px; border-radius: 25px; width: 550px; 
+  text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
 }

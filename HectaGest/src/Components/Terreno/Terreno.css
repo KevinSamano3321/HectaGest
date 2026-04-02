@@ -1,336 +1,159 @@
+.terrenos-container { margin-top: -50px; padding: 10px; }
+.view-title { font-size: 1.8rem; font-weight: 700; color: #333; margin-bottom: 25px; }
+.terrenos-content { display: flex; gap: 25px; }
 
-.terrenos-container {
-  margin-top: -50px;
-  padding: 10px;
-  text-align: left;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.view-title {
-  font-size: 2rem;
-  font-weight: 700;
-  margin-bottom: 30px;
-  color: #333;
-}
-
-
-.terrenos-content {
-  display: flex;
-  gap: 30px;
-  align-items: flex-start;
-  width: 100%;
-}
-
-.terrenos-grid {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); 
-  gap: 20px;
+.terrenos-grid { 
+    flex: 1; 
+    display: grid; 
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); 
+    gap: 8px; 
 }
 
 .terreno-card, .add-card {
-  aspect-ratio: 1 / 1;
-  background-color: #ededed;
-  border-radius: 20px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 1.4rem;
-  font-weight: 600;
-  color: #333;
-  border: 3px solid transparent;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    aspect-ratio: 1 / 1;
+    background-color: #ededed;
+    border-radius: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #333;
+    cursor: pointer;
+    transition: 0.2s;
+    /* CAMBIO AQUÍ: Borde negro sólido de 2px */
+    border: 2px solid #000000; 
+    padding: 15px;
+    text-align: center;
+    box-sizing: border-box; /* Para que el borde no agrande la carta */
 }
 
-.terreno-card:hover, .add-card:hover {
-  background-color: #e0e0e0;
-  transform: translateY(-3px);
+/* Efecto hover manteniendo el borde negro */
+.terreno-card:hover, .add-card:hover { 
+    transform: translateY(-3px); 
+    background: #e0e0e0; 
+    border-color: #000000;
 }
 
-.add-card {
-  font-size: 2.5rem;
-  font-weight: bold;
-}
-
+/* Tarjeta activa: Mantenemos el degradado pero con borde negro */
 .terreno-card.active-card {
-  border-color: #2e7d32;
-  background-color: #e8f5e9;
-  color: #1b5e20;
+    background: linear-gradient(135deg, #2e7d32, #4caf50);
+    color: white;
+    border: 2px solid #000000; /* Borde negro también aquí */
 }
 
-
-.detalles-box {
-  width: 380px;
-  background: white;
-  border-radius: 15px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid #ddd;
+/* Ajuste para la carta de agregar: el borde punteado ahora es negro */
+.add-card { 
+    font-size: 3rem; 
+    color: #000000; 
+    border: 2px dashed #000000; 
+    background: none; 
 }
 
-.detalles-header {
-  padding: 15px;
-  background-color: #f5f5f5;
-  font-weight: bold;
-  font-size: 1.1rem;
-  text-align: center;
-  border-bottom: 1px solid #eee;
+/* Asegurar que el hover de agregar no cambie a borde sólido si no quieres */
+.add-card:hover {
+    border: 2px dashed #000000;
 }
 
-.detalles-banner {
-  background-color: #81c784;
-  padding: 12px;
-  font-weight: 800;
-  font-size: 1rem;
-  color: #1b5e20;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+.detalles-box { width: 330px; background: white; border-radius: 15px; border: 1px solid #ddd; overflow: hidden; }
+.detalles-header { padding: 12px; background: #f5f5f5; font-weight: bold; text-align: center; }
+.detalles-banner { background: #81c784; padding: 10px; color: #1b5e20; font-weight: 800; text-align: center; font-size: 0.85rem; }
+.detalles-body { padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+
+.data-group { text-align: center; background: #f9f9f9; padding: 10px; border-radius: 10px; }
+.data-group p { font-size: 1.5rem; font-weight: 800; color: #2e7d32; margin: 0; }
+
+.detalles-row { 
+    display: flex; 
+    gap: 10px; 
+    justify-content: space-between; 
 }
 
-.detalles-body {
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
+.detalle-item { flex: 1; text-align: center; background: #f9f9f9; padding: 8px; border-radius: 8px; }
+.detalle-item p { margin: 0; font-weight: bold; }
 
-
-.data-group {
-  text-align: center;
-  background-color: #f9f9f9;
-  padding: 12px;
-  border-radius: 12px;
-  border: 1px solid #eee;
-}
-
-.data-group strong {
-  display: block;
-  font-size: 0.75rem;
-  color: #666;
-  text-transform: uppercase;
-  margin-bottom: 5px;
-}
-
-.data-group p {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: #2e7d32;
-  margin: 0;
-}
-
-.detalles-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.detalle-item {
-  flex: 1;
-  text-align: center;
-  background-color: #f9f9f9;
-  padding: 10px;
-  border-radius: 10px;
-  border: 1px solid #eee;
-}
-
-.detalle-item strong {
-  display: block;
-  font-size: 0.7rem;
-  color: #666;
-  margin-bottom: 3px;
-}
-
-.detalle-item p {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #333;
-  margin: 0;
-}
-
-
-.mapa-container {
-  margin-top: 5px;
-}
-
-.mapa-container strong {
-  display: block;
-  font-size: 0.75rem;
-  color: #666;
-  text-align: center;
-  margin-bottom: 8px;
-}
-
-.map-frame {
-  border: 2px solid #ddd;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #eee;
-  height: 150px;
-}
-
-
-.detalles-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 5px;
-}
-
-.btn-action, .btn-delete {
-  padding: 12px;
-  border-radius: 30px;
-  border: none;
-  font-weight: bold;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-action {
-  background-color: #a5d6a7;
-  color: #1b5e20;
-}
-
-.btn-action:hover {
-  background-color: #81c784;
-}
+.map-frame { border-radius: 10px; overflow: hidden; height: 140px; background: #eee; border: 1px solid #ddd; }
 
 .btn-update {
-  padding: 12px;
-  border-radius: 30px;
-  border: none;
-  font-weight: bold;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: all 0.2s;
-  background-color: #e3f2fd; 
-  color: #1976d2;        
-  width: 100%;
-  margin-bottom: 10px;
-}
-
-.btn-update:hover {
-  background-color: #bbdefb;
-  transform: translateY(-2px);
-}
-
-.btn-delete {
-  background-color: #ffebee;
-  color: #c62828;
-}
-
-.btn-delete:hover {
-  background-color: #ffcdd2;
-}
-
-.modal-overlay {
-    position: fixed; 
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background-color: rgba(0, 0, 0, 0.5); 
-    display: flex;
-    justify-content: center; 
-    align-items: center;     
-    z-index: 9999; 
-}
-
-.modal-content {
-    background-color: white;
-    padding: 30px;
-    border-radius: 20px;
-    width: 450px;
-    text-align: center;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-}
-
-@keyframes popIn {
-  from { transform: scale(0.8); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
-
-.modal-buttons-row {
-  display: flex;
-  justify-content: center;
-  gap: 15px;
-  margin-top: 20px;
-}
-
-
-.btn-modal-cancel, .btn-modal-ok {
-    flex: 1; 
-    padding: 12px 20px;
+    background: linear-gradient(135deg, #1976d2, #42a5f5);
+    color: white;
+    padding: 12px;
     border-radius: 25px;
     border: none;
     font-weight: bold;
-    font-size: 1rem;
     cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-
-.btn-modal-cancel {
-    background-color: #f0f0f0;
-    color: #555;
-}
-
-.btn-modal-cancel:hover {
-    background-color: #e0e0e0;
-}
-
-
-.btn-modal-ok {
-    background-color: #2e7d32; 
-    color: white;
-}
-
-.btn-modal-ok:hover {
-    background-color: #1b5e20;
-    box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
-}
-
-.modal-buttons-row {
-    display: flex;
-    gap: 15px;
-    margin-top: 25px;
     width: 100%;
 }
-.form-agregar {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 15px;
+
+.btn-delete {
+    background: #fff1f0;
+    color: #c62828;
+    padding: 12px;
+    border-radius: 25px;
+    border: 1px solid #ffcdd2;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 5px;
 }
 
-.form-agregar input {
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  font-size: 1rem;
-  outline: none;
+.modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    display: flex; justify-content: center; align-items: center; z-index: 9999;
 }
 
-.form-agregar input:focus {
-  border-color: #2e7d32;
-  box-shadow: 0 0 5px rgba(46, 125, 50, 0.2);
+.modal-content { 
+    background: white; 
+    padding: 40px; 
+    border-radius: 25px; 
+    width: 550px; 
+    text-align: center; 
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
 }
 
-.form-row {
-  display: flex;
-  gap: 10px;
+.modal-content h3 {
+    font-size: 2rem; 
+    margin-bottom: 20px;
+    color: #2e7d32;
 }
 
-.form-row input {
-  flex: 1;
+.form-agregar { display: flex; flex-direction: column; gap: 15px; }
+
+.form-agregar input { 
+    padding: 18px; 
+    border-radius: 12px; 
+    border: 1px solid #ccc; 
+    font-size: 1.2rem; 
+    outline: none;
 }
 
-.modal-registro-terreno {
-  width: 500px; /* Un poco más ancho para el formulario */
+.form-row { display: flex; gap: 12px; }
+.form-row input { flex: 1; }
+
+.modal-buttons-row { display: flex; gap: 15px; margin-top: 30px; }
+
+.btn-modal-ok {
+    background: linear-gradient(135deg, #2e7d32, #4caf50);
+    color: white;
+    padding: 18px; 
+    border-radius: 30px;
+    border: none;
+    font-weight: bold;
+    font-size: 1.2rem; 
+    flex: 1;
+    cursor: pointer;
+}
+
+.btn-modal-cancel { 
+    background: #f0f0f0; 
+    color: #444; 
+    padding: 18px; 
+    border-radius: 30px; 
+    border: none; 
+    font-weight: bold; 
+    font-size: 1.2rem;
+    flex: 1; 
+    cursor: pointer; 
 }
