@@ -5,6 +5,7 @@ import logoHectagest from '../../assets/Logo.png';
 import Terreno from '../Terreno/Terreno';
 import Siembra from '../Siembra/Siembra';
 import ConsultarPrecios from "../Consultar precios/ConsultarPrecios.jsx";
+import DashboardEstadisticas from '../Estadisticas/DashboardEstadisticas.jsx'; // <-- Nueva importación
 
 export default function Principal() {
   const navigate = useNavigate();
@@ -77,8 +78,10 @@ export default function Principal() {
             <button className={`menu-item ${seccionActiva === 'inicio' ? 'active' : ''}`} onClick={() => setSeccionActiva('inicio')}>Inicio</button>
             <button className={`menu-item ${seccionActiva === 'terreno' ? 'active' : ''}`} onClick={() => setSeccionActiva('terreno')}>Terrenos</button>
             <button className={`menu-item ${seccionActiva === 'siembra' ? 'active' : ''}`} onClick={() => setSeccionActiva('siembra')}>Siembras</button>
-            <button className="menu-item">Estadísticas</button>
-            {/* Botón actualizado para abrir la vista de Consultar Precios */}
+
+            {/* <-- Botón de Estadísticas actualizado --> */}
+            <button className={`menu-item ${seccionActiva === 'estadisticas' ? 'active' : ''}`} onClick={() => setSeccionActiva('estadisticas')}>Estadísticas</button>
+
             <button className={`menu-item ${seccionActiva === 'precios' ? 'active' : ''}`} onClick={() => setSeccionActiva('precios')}>Consultar precios</button>
           </nav>
 
@@ -106,7 +109,10 @@ export default function Principal() {
 
             {seccionActiva === 'terreno' && <Terreno />}
             {seccionActiva === 'siembra' && <Siembra />}
-            {/* Componente añadido al renderizado */}
+
+            {/* <-- Nuevo componente renderizado --> */}
+            {seccionActiva === 'estadisticas' && <DashboardEstadisticas />}
+
             {seccionActiva === 'precios' && <ConsultarPrecios />}
           </div>
         </main>

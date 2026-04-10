@@ -1,0 +1,229 @@
+.dashboard-container {
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.section-block {
+    margin-bottom: 40px;
+}
+
+.section-title {
+    color: #1b5e20;
+    border-bottom: 2px solid #2e7d32;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+    font-size: 1.5rem;
+}
+
+.loading-state {
+    text-align: center;
+    padding: 50px;
+    font-size: 1.2rem;
+    color: #2e7d32;
+    font-weight: bold;
+}
+
+/* Grids */
+.grid-3-cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.grid-2-cols {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+}
+
+/* Tarjetas Base */
+.stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    border: 1px solid #eee;
+}
+
+.stat-card h4 {
+    margin-top: 0;
+    color: #333;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+/* Alertas Climáticas */
+.alertas-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    max-height: 200px;
+}
+
+.alerta-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border-radius: 8px;
+    background: #f9f9f9;
+    border-left: 4px solid #ccc;
+}
+
+.alerta-info strong { display: block; color: #333; }
+.alerta-info span { font-size: 0.85rem; color: #666; }
+
+.alerta-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: white;
+}
+
+.riesgo-bajo { border-left-color: #2e7d32; }
+.riesgo-bajo .alerta-badge { background-color: #2e7d32; }
+
+.riesgo-medio { border-left-color: #f57c00; }
+.riesgo-medio .alerta-badge { background-color: #f57c00; }
+
+.riesgo-alto { border-left-color: #d32f2f; }
+.riesgo-alto .alerta-badge { background-color: #d32f2f; }
+
+/* Proyecciones de Cosecha */
+.proyecciones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 20px;
+}
+
+.proyeccion-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    border: 1px solid #eee;
+}
+
+.proy-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.proy-header h4 { margin: 0; font-size: 1.2rem; }
+.terreno-tag {
+    font-size: 0.8rem;
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 3px 8px;
+    border-radius: 10px;
+    margin-left: 10px;
+}
+.volumen-tag {
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: #f57c00;
+}
+
+.timeline-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.progress-bar-bg {
+    width: 100%;
+    height: 12px;
+    background-color: #e0e0e0;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #81c784, #2e7d32);
+    border-radius: 6px;
+    transition: width 1s ease-in-out;
+}
+
+.timeline-status {
+    text-align: center;
+    font-size: 0.9rem;
+    color: #444;
+}
+
+/* Inteligencia de Mercado */
+.mercado-card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+    border-top: 4px solid #1b5e20;
+}
+
+.mercado-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.mercado-main-info h4 { margin: 0 0 5px 0; color: #666; font-size: 1.1rem;}
+.mercado-main-info p { margin: 0; color: #888; font-size: 0.9rem;}
+.ingreso-total {
+    margin: 5px 0 0 0;
+    font-size: 2.5rem;
+    color: #2e7d32;
+}
+
+.mercado-stats-mini {
+    text-align: right;
+    font-size: 1rem;
+    color: #444;
+}
+
+.grafica-volatilidad h5, .top-destinos h5 {
+    margin-top: 0;
+    color: #333;
+    margin-bottom: 15px;
+}
+
+.top-destinos ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.top-destinos li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.destino-nombre strong { display: block; color: #1b5e20; }
+.destino-nombre span { font-size: 0.85rem; color: #666; }
+
+.destino-precio {
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: #333;
+}
+.destino-precio small { color: #888; font-size: 0.8rem; }
+
+@media (max-width: 768px) {
+    .grid-2-cols { grid-template-columns: 1fr; }
+    .mercado-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+    .mercado-stats-mini { text-align: left; }
+}
