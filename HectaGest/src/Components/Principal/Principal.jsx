@@ -5,11 +5,14 @@ import logoHectagest from '../../assets/Logo.png';
 import Terreno from '../Terreno/Terreno';
 import Siembra from '../Siembra/Siembra';
 import ConsultarPrecios from "../Consultar precios/ConsultarPrecios.jsx";
-import DashboardEstadisticas from '../Estadisticas/DashboardEstadisticas.jsx'; // <-- Nueva importación
+import DashboardEstadisticas from '../Estadisticas/DashboardEstadisticas.jsx';
+import Gastos from '../Gastos/Gastos.jsx';
 
 export default function Principal() {
   const navigate = useNavigate();
-  const [seccionActiva, setSeccionActiva] = useState('inicio');
+  
+  // CAMBIO 1: El estado inicial ahora es 'estadisticas' para cargar directamente ese módulo[cite: 8]
+  const [seccionActiva, setSeccionActiva] = useState('estadisticas');
 
   const [nombreUsuario, setNombreUsuario] = useState(localStorage.getItem('usuarioNombre') || 'Kevin');
   const [mostrarModalPerfil, setMostrarModalPerfil] = useState(false);
@@ -75,13 +78,11 @@ export default function Principal() {
           </div>
 
           <nav className="sidebar-menu">
-            <button className={`menu-item ${seccionActiva === 'inicio' ? 'active' : ''}`} onClick={() => setSeccionActiva('inicio')}>Inicio</button>
+            {/* CAMBIO 2: Se eliminó el botón de 'Inicio' de este apartado[cite: 8] */}
             <button className={`menu-item ${seccionActiva === 'terreno' ? 'active' : ''}`} onClick={() => setSeccionActiva('terreno')}>Terrenos</button>
             <button className={`menu-item ${seccionActiva === 'siembra' ? 'active' : ''}`} onClick={() => setSeccionActiva('siembra')}>Siembras</button>
-
-            {/* <-- Botón de Estadísticas actualizado --> */}
+            <button className={`menu-item ${seccionActiva === 'gastos' ? 'active' : ''}`} onClick={() => setSeccionActiva('gastos')}>Gastos y Utilidad</button>
             <button className={`menu-item ${seccionActiva === 'estadisticas' ? 'active' : ''}`} onClick={() => setSeccionActiva('estadisticas')}>Estadísticas</button>
-
             <button className={`menu-item ${seccionActiva === 'precios' ? 'active' : ''}`} onClick={() => setSeccionActiva('precios')}>Consultar precios</button>
           </nav>
 
@@ -101,18 +102,11 @@ export default function Principal() {
           </header>
 
           <div className="dashboard-body">
-            {seccionActiva === 'inicio' && (
-                <div className="empty-state-card">
-                  <div className="icon-placeholder">🌿</div>
-                </div>
-            )}
-
+            {/* CAMBIO 3: Se eliminó el renderizado condicional de la sección 'inicio'[cite: 8] */}
             {seccionActiva === 'terreno' && <Terreno />}
             {seccionActiva === 'siembra' && <Siembra />}
-
-            {/* <-- Nuevo componente renderizado --> */}
+            {seccionActiva === 'gastos' && <Gastos />}
             {seccionActiva === 'estadisticas' && <DashboardEstadisticas />}
-
             {seccionActiva === 'precios' && <ConsultarPrecios />}
           </div>
         </main>

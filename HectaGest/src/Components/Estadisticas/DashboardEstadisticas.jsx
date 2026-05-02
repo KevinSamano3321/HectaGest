@@ -7,22 +7,18 @@ import {
 import './Estadisticas.css';
 
 export default function DashboardEstadisticas() {
-    // Asumimos el ID del usuario actual (puedes cambiarlo a dinámico con props o Context)
-    const ID_USUARIO = 1;
+    // Obtenemos el ID dinámico del usuario
+    const ID_USUARIO = localStorage.getItem('usuarioId') || 1;
 
     const [loading, setLoading] = useState(true);
     const [operativas, setOperativas] = useState({ aprovechamiento: [], diversificacion: [], alertasClimaticas: [] });
     const [proyecciones, setProyecciones] = useState([]);
     const [mercado, setMercado] = useState([]);
 
-    // Colores para las gráficas
-    const COLORES_PIE = ['#2e7d32', '#e0e0e0']; // Verde para ocupado, Gris para libre
-
-    // Formateador de moneda MXN
+    const COLORES_PIE = ['#2e7d32', '#e0e0e0'];
     const formatoDinero = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 
     useEffect(() => {
-        // Hacemos las 3 peticiones al mismo tiempo para que cargue más rápido
         Promise.all([
             fetch(`http://localhost:5000/api/estadisticas/operativas/${ID_USUARIO}`).then(res => res.json()),
             fetch(`http://localhost:5000/api/estadisticas/proyecciones/${ID_USUARIO}`).then(res => res.json()),
@@ -35,7 +31,7 @@ export default function DashboardEstadisticas() {
                 setLoading(false);
             })
             .catch(err => console.error("Error cargando estadísticas:", err));
-    }, []);
+    }, [ID_USUARIO]);
 
     if (loading) return <div className="loading-state">Calculando proyecciones de HectaGest...</div>;
 
@@ -43,14 +39,10 @@ export default function DashboardEstadisticas() {
         <div className="dashboard-container">
             <h2 className="view-title">Dashboard Analítico</h2>
 
-            {/* ==========================================
-                MÓDULO 1: ESTADÍSTICAS OPERATIVAS
-            ========================================== */}
+            {/* MÓDULO 1: ESTADÍSTICAS OPERATIVAS */}
             <div className="section-block">
-                <h3 className="section-title">1. Mi Finca (Operatividad)</h3>
+                <h3 className="section-title">Mi Finca (Operatividad)</h3>
                 <div className="grid-3-cols">
-
-                    {/* Gráfica de Dona: Aprovechamiento */}
                     <div className="stat-card">
                         <h4>Aprovechamiento de Tierra</h4>
                         <div style={{ height: '200px' }}>
@@ -65,14 +57,13 @@ export default function DashboardEstadisticas() {
                                             <Cell key={`cell-${index}`} fill={COLORES_PIE[index % COLORES_PIE.length]} />
                                         ))}
                                     </Pie>
-                                    <Tooltip formatter={(value) => `${value} Hectáreas`} />
+                                    <Tooltip formatter={(value) => `${value || 0} Hectáreas`} />
                                     <Legend />
                                 </PieChart>
                             </ResponsiveContainer>
                         </div>
                     </div>
 
-                    {/* Gráfica de Barras: Diversificación */}
                     <div className="stat-card">
                         <h4>Cultivos Activos</h4>
                         <div style={{ height: '200px' }}>
@@ -80,20 +71,19 @@ export default function DashboardEstadisticas() {
                                 <BarChart data={operativas.diversificacion}>
                                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                                     <XAxis dataKey="name" />
-                                    <Tooltip formatter={(value) => `${value} Hectáreas`} />
+                                    <Tooltip formatter={(value) => `${value || 0} Hectáreas`} />
                                     <Bar dataKey="value" fill="#2e7d32" radius={[4, 4, 0, 0]} />
                                 </BarChart>
                             </ResponsiveContainer>
                         </div>
                     </div>
 
-                    {/* Alertas de Riesgo Climático */}
                     <div className="stat-card">
                         <h4>Riesgo Climático</h4>
                         <div className="alertas-list">
-                            {operativas.alertasClimaticas.length === 0 && <p>No hay cultivos activos.</p>}
-                            {operativas.alertasClimaticas.map((alerta, idx) => (
-                                <div key={idx} className={`alerta-item riesgo-${alerta.riesgo.toLowerCase()}`}>
+                            {(operativas.alertasClimaticas || []).length === 0 && <p>No hay cultivos activos.</p>}
+                            {(operativas.alertasClimaticas || []).map((alerta, idx) => (
+                                <div key={idx} className={`alerta-item riesgo-${(alerta.riesgo || 'bajo').toLowerCase()}`}>
                                     <div className="alerta-info">
                                         <strong>{alerta.cultivo}</strong>
                                         <span>en {alerta.terreno}</span>
@@ -106,17 +96,15 @@ export default function DashboardEstadisticas() {
                 </div>
             </div>
 
-            {/* ==========================================
-                MÓDULO 2: PROYECCIÓN DE COSECHA
-            ========================================== */}
+            {/* MÓDULO 2: PROYECCIÓN DE COSECHA */}
             <div className="section-block">
-                <h3 className="section-title">2. Proyección de Cosechas</h3>
+                <h3 className="section-title">Proyección de Cosechas</h3>
                 <div className="proyecciones-grid">
                     {proyecciones.map((proy) => (
                         <div key={proy.idSiembra} className="proyeccion-card">
                             <div className="proy-header">
                                 <h4>{proy.cultivo} <span className="terreno-tag">{proy.terreno}</span></h4>
-                                <div className="volumen-tag">{proy.volumenEsperadoTon} Toneladas</div>
+                                <div className="volumen-tag">{proy.volumenEsperadoTon || 0} Toneladas</div>
                             </div>
 
                             <div className="proy-timeline">
@@ -127,11 +115,11 @@ export default function DashboardEstadisticas() {
                                 <div className="progress-bar-bg">
                                     <div
                                         className="progress-bar-fill"
-                                        style={{ width: `${proy.porcentajeProgreso}%` }}
+                                        style={{ width: `${proy.porcentajeProgreso || 0}%` }}
                                     ></div>
                                 </div>
                                 <div className="timeline-status">
-                                    Días transcurridos: <strong>{proy.diasTranscurridos}</strong> | Faltan aprox: <strong>{proy.diasFaltantes} días</strong>
+                                    Días transcurridos: <strong>{proy.diasTranscurridos || 0}</strong> | Faltan aprox: <strong>{proy.diasFaltantes || 0} días</strong>
                                 </div>
                             </div>
                         </div>
@@ -140,36 +128,36 @@ export default function DashboardEstadisticas() {
                 </div>
             </div>
 
-            {/* ==========================================
-                MÓDULO 3: INTELIGENCIA DE MERCADO
-            ========================================== */}
+            {/* MÓDULO 3: INTELIGENCIA DE MERCADO */}
             <div className="section-block">
-                <h3 className="section-title">3. Inteligencia de Mercado (SNIIM)</h3>
+                <h3 className="section-title">Inteligencia de Mercado </h3>
                 {mercado.map((mer, idx) => (
                     <div key={idx} className="mercado-card">
                         <div className="mercado-header">
                             <div className="mercado-main-info">
                                 <h4>Proyección Financiera: {mer.cultivo}</h4>
-                                <p>Ingreso Bruto Estimado Hoy</p>
-                                <h2 className="ingreso-total">{formatoDinero.format(mer.ingresoBrutoEstimadoMXN)}</h2>
+                                <p>Utilidad Neta Estimada (Ingreso - Gastos)</p>
+                                {/* SEGURIDAD ANTI-NaN */}
+                                <h2 className="ingreso-total">
+                                    {formatoDinero.format(mer.utilidadNetaMXN || 0)}
+                                </h2>
                             </div>
                             <div className="mercado-stats-mini">
-                                <div>Volumen: <strong>{mer.volumenEstimadoTon} Ton</strong></div>
-                                <div>Promedio Nacional: <strong>{formatoDinero.format(mer.precioPromedioMercadoKg)} / Kg</strong></div>
+                                <div>Volumen: <strong>{mer.volumenEstimadoTon || 0} Ton</strong></div>
+                                <div>Promedio Nacional: <strong>{formatoDinero.format(mer.precioPromedioMercadoKg || 0)} / Kg</strong></div>
                             </div>
                         </div>
 
                         <div className="mercado-body grid-2-cols">
-                            {/* Volatilidad */}
                             <div className="grafica-volatilidad">
                                 <h5>Volatilidad del Precio (Últimos 15 días)</h5>
                                 <div style={{ height: '200px' }}>
                                     <ResponsiveContainer width="100%" height="100%">
-                                        <LineChart data={mer.graficaVolatilidad}>
+                                        <LineChart data={mer.graficaVolatilidad || []}>
                                             <CartesianGrid strokeDasharray="3 3" />
                                             <XAxis dataKey="fecha" tick={{fontSize: 12}} />
                                             <YAxis domain={['auto', 'auto']} tickFormatter={(tick) => `$${tick}`} />
-                                            <Tooltip formatter={(value) => formatoDinero.format(value)} />
+                                            <Tooltip formatter={(value) => formatoDinero.format(value || 0)} />
                                             <Line type="monotone" dataKey="frec" name="Frecuente" stroke="#2e7d32" strokeWidth={3} dot={false} />
                                             <Line type="monotone" dataKey="min" name="Mínimo" stroke="#1976d2" dot={false} />
                                             <Line type="monotone" dataKey="max" name="Máximo" stroke="#d32f2f" dot={false} />
@@ -178,18 +166,17 @@ export default function DashboardEstadisticas() {
                                 </div>
                             </div>
 
-                            {/* Top Destinos */}
                             <div className="top-destinos">
                                 <h5>Mejores Mercados (Hoy)</h5>
                                 <ul>
-                                    {mer.topMercados.map((destino, dIdx) => (
+                                    {(mer.topMercados || []).map((destino, dIdx) => (
                                         <li key={dIdx}>
                                             <div className="destino-nombre">
                                                 <strong>{destino.estado}</strong>
                                                 <span>{destino.mercado}</span>
                                             </div>
                                             <div className="destino-precio">
-                                                {formatoDinero.format(destino.precioKg)} <small>/kg</small>
+                                                {formatoDinero.format(destino.precioKg || 0)} <small>/kg</small>
                                             </div>
                                         </li>
                                     ))}
@@ -200,7 +187,6 @@ export default function DashboardEstadisticas() {
                 ))}
                 {mercado.length === 0 && <p>Registra siembras para ver inteligencia de mercado.</p>}
             </div>
-
         </div>
     );
 }

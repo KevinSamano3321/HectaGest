@@ -448,7 +448,7 @@ public class PreciosController : ControllerBase
             using (var conn = ConexionDB.CrearConexion())
             {
                 conn.Open();
-                // SOLUCIÓN: Casteamos los precios a float8 para que sean compatibles con el System.Double de C#
+                
                 string sql = @"
                     SELECT TO_CHAR(hp.fecha_reporte, 'DD/MM/YYYY') as fecha, 
                            CAST(hp.precio_min AS float8) as precio_min, 
@@ -491,6 +491,7 @@ public class PreciosController : ControllerBase
 [Route("api/[controller]")]
 public class EstadisticasController : ControllerBase
 {
+    // 1. ESTADÍSTICAS OPERATIVAS: Hectáreas y Riesgos[cite: 1]
     [HttpGet("operativas/{idUsuario}")]
     public IActionResult GetEstadisticasOperativas(int idUsuario)
     {
@@ -500,15 +501,11 @@ public class EstadisticasController : ControllerBase
             {
                 conn.Open();
 
-                // 1. Aprovechamiento de Tierra (Hectáreas Libres vs Ocupadas)
+                // Aprovechamiento de Tierra[cite: 1]
                 double hectareasLibres = 0;
                 double hectareasOcupadas = 0;
-
-                string sqlAprovechamiento = @"
-                    SELECT ocupado, SUM(total_hectareas) as total 
-                    FROM terrenos 
-                    WHERE idusuario = @uid 
-                    GROUP BY ocupado";
+                string sqlAprovechamiento = @"SELECT ocupado, SUM(total_hectareas) as total 
+                                              FROM terrenos WHERE idusuario = @uid GROUP BY ocupado";
 
                 using (var cmd = new NpgsqlCommand(sqlAprovechamiento, conn))
                 {
@@ -517,320 +514,225 @@ public class EstadisticasController : ControllerBase
                     {
                         while (reader.Read())
                         {
-                            bool estaOcupado = Convert.ToBoolean(reader["ocupado"]);
-                            double total = Convert.ToDouble(reader["total"]);
-                            if (estaOcupado) hectareasOcupadas = total;
-                            else hectareasLibres = total;
+                            if (Convert.ToBoolean(reader["ocupado"])) hectareasOcupadas = Convert.ToDouble(reader["total"]);
+                            else hectareasLibres = Convert.ToDouble(reader["total"]);
                         }
                     }
                 }
 
-                // 2. Diversificación de Cultivos (Qué hay sembrado ahorita)
+                // Diversificación[cite: 1]
                 var diversificacion = new List<object>();
-                string sqlDiversificacion = @"
-                    SELECT cb.nombre_base as cultivo, SUM(t.total_hectareas) as hectareas
-                    FROM siembras s
-                    JOIN terrenos t ON s.idterreno = t.idterreno
-                    JOIN cultivos_base cb ON s.cultivo_base_id = cb.id_cultivo_base
-                    WHERE t.idusuario = @uid AND t.ocupado = TRUE
-                    GROUP BY cb.nombre_base";
+                string sqlDiv = @"SELECT cb.nombre_base as cultivo, SUM(t.total_hectareas) as hectareas 
+                                  FROM siembras s JOIN terrenos t ON s.idterreno = t.idterreno 
+                                  JOIN cultivos_base cb ON s.cultivo_base_id = cb.id_cultivo_base 
+                                  WHERE t.idusuario = @uid AND t.ocupado = TRUE GROUP BY cb.nombre_base";
 
-                using (var cmd = new NpgsqlCommand(sqlDiversificacion, conn))
+                using (var cmd = new NpgsqlCommand(sqlDiv, conn))
                 {
                     cmd.Parameters.AddWithValue("uid", idUsuario);
                     using (var reader = cmd.ExecuteReader())
                     {
-                        while (reader.Read())
-                        {
-                            diversificacion.Add(new {
-                                name = reader["cultivo"].ToString(),
-                                value = Convert.ToDouble(reader["hectareas"])
+                        while (reader.Read()) { 
+                            diversificacion.Add(new { name = reader["cultivo"].ToString(), value = Convert.ToDouble(reader["hectareas"]) }); 
+                        }
+                    }
+                }
+
+                // Alertas de Riesgo Climático[cite: 1]
+                var alertas = new List<object>();
+                string sqlR = @"SELECT t.nombre_terreno, cb.nombre_base as cultivo, cc.nivel_riesgo 
+                                FROM siembras s JOIN terrenos t ON s.idterreno = t.idterreno 
+                                JOIN cultivos_base cb ON s.cultivo_base_id = cb.id_cultivo_base 
+                                LEFT JOIN comportamiento_cultivo cc ON cc.cultivo_base_id = s.cultivo_base_id AND cc.clima_id = t.clima_id 
+                                WHERE t.idusuario = @uid AND t.ocupado = TRUE";
+                using (var cmdR = new NpgsqlCommand(sqlR, conn))
+                {
+                    cmdR.Parameters.AddWithValue("uid", idUsuario);
+                    using (var reader = cmdR.ExecuteReader())
+                    {
+                        while (reader.Read()) {
+                            alertas.Add(new { 
+                                terreno = reader["nombre_terreno"].ToString(), 
+                                cultivo = reader["cultivo"].ToString(), 
+                                riesgo = reader["nivel_riesgo"] != DBNull.Value ? reader["nivel_riesgo"].ToString() : "Bajo" 
                             });
                         }
                     }
                 }
 
-                // 3. Semáforo de Riesgo Climático
-                var alertasRiesgo = new List<object>();
-                string sqlRiesgo = @"
-                    SELECT t.nombre_terreno, cb.nombre_base as cultivo, 
-                           cc.es_clima_ideal, cc.nivel_riesgo
-                    FROM siembras s
-                    JOIN terrenos t ON s.idterreno = t.idterreno
-                    JOIN cultivos_base cb ON s.cultivo_base_id = cb.id_cultivo_base
-                    LEFT JOIN comportamiento_cultivo cc ON cc.cultivo_base_id = s.cultivo_base_id AND cc.clima_id = t.clima_id
+                return Ok(new {
+                    aprovechamiento = new[] { new { name = "Ocupadas", value = hectareasOcupadas }, new { name = "Libres", value = hectareasLibres } },
+                    diversificacion = diversificacion,
+                    alertasClimaticas = alertas
+                });
+            }
+        }
+        catch (Exception ex) { return BadRequest(new { error = ex.Message }); }
+    }
+
+    // 2. PROYECCIÓN DE COSECHAS: Motor Predictivo[cite: 1]
+    [HttpGet("proyecciones/{idUsuario}")]
+    public IActionResult GetProyeccionesCosecha(int idUsuario)
+    {
+        try
+        {
+            var proyecciones = new List<object>();
+            using (var conn = ConexionDB.CrearConexion())
+            {
+                conn.Open();
+                string sql = @"
+                    SELECT s.idsiembra, t.nombre_terreno, cb.nombre_base as cultivo, s.fecha_siembra, t.total_hectareas,
+                           COALESCE(cc.dias_cosecha_min, (SELECT AVG(dias_cosecha_min) FROM comportamiento_cultivo WHERE cultivo_base_id = cb.id_cultivo_base)) as d_min,
+                           COALESCE(cc.dias_cosecha_max, (SELECT AVG(dias_cosecha_max) FROM comportamiento_cultivo WHERE cultivo_base_id = cb.id_cultivo_base)) as d_max,
+                           COALESCE(cc.rendimiento_esperado_ha, (SELECT AVG(rendimiento_esperado_ha) FROM comportamiento_cultivo WHERE cultivo_base_id = cb.id_cultivo_base)) as rend
+                    FROM siembras s JOIN terrenos t ON s.idterreno = t.idterreno 
+                    JOIN cultivos_base cb ON s.cultivo_base_id = cb.id_cultivo_base 
+                    LEFT JOIN comportamiento_cultivo cc ON cc.cultivo_base_id = s.cultivo_base_id AND cc.clima_id = t.clima_id 
                     WHERE t.idusuario = @uid AND t.ocupado = TRUE";
 
-                using (var cmd = new NpgsqlCommand(sqlRiesgo, conn))
+                using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     cmd.Parameters.AddWithValue("uid", idUsuario);
                     using (var reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
-                            alertasRiesgo.Add(new {
+                            DateTime fS = Convert.ToDateTime(reader["fecha_siembra"]);
+                            int dMin = reader["d_min"] != DBNull.Value ? Convert.ToInt32(reader["d_min"]) : 0;
+                            int dMax = reader["d_max"] != DBNull.Value ? Convert.ToInt32(reader["d_max"]) : 0;
+                            double rend = reader["rend"] != DBNull.Value ? Convert.ToDouble(reader["rend"]) : 0;
+                            double hect = Convert.ToDouble(reader["total_hectareas"]);
+                            
+                            int dProm = (dMin + dMax) / 2;
+                            int dTrans = (DateTime.Now - fS).Days;
+                            double progreso = dProm > 0 ? Math.Min(100, Math.Max(0, Math.Round(((double)dTrans / dProm) * 100, 1))) : 0;
+
+                            proyecciones.Add(new {
+                                idSiembra = reader["idsiembra"],
                                 terreno = reader["nombre_terreno"].ToString(),
                                 cultivo = reader["cultivo"].ToString(),
-                                es_ideal = reader["es_clima_ideal"] != DBNull.Value && Convert.ToBoolean(reader["es_clima_ideal"]),
-                                riesgo = reader["nivel_riesgo"] != DBNull.Value ? reader["nivel_riesgo"].ToString() : "Desconocido"
+                                fechaSiembra = fS.ToString("yyyy-MM-dd"),
+                                fechaEstimadaMin = dMin > 0 ? fS.AddDays(dMin).ToString("dd/MMM/yyyy") : "N/A",
+                                porcentajeProgreso = progreso,
+                                volumenEsperadoTon = Math.Round(hect * rend, 2),
+                                diasTranscurridos = dTrans,
+                                diasFaltantes = Math.Max(0, dProm - dTrans)
                             });
                         }
                     }
                 }
-
-                // Armar la respuesta final con los 3 bloques de datos
-                var resultadoFinal = new
-                {
-                    aprovechamiento = new[]
-                    {
-                        new { name = "Ocupadas", value = hectareasOcupadas },
-                        new { name = "Libres", value = hectareasLibres }
-                    },
-                    diversificacion = diversificacion,
-                    alertasClimaticas = alertasRiesgo
-                };
-
-                return Ok(resultadoFinal);
             }
+            return Ok(proyecciones);
         }
-        catch (Exception ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
+        catch (Exception ex) { return BadRequest(new { error = ex.Message }); }
     }
-    
-    // 2. PROYECCIÓN DE COSECHAS (El Motor Predictivo)
-// Dentro de EstadisticasController.cs
 
-// 2. PROYECCIÓN DE COSECHAS (El Motor Predictivo)
-[HttpGet("proyecciones/{idUsuario}")]
-public IActionResult GetProyeccionesCosecha(int idUsuario)
-{
-    try
-    {
-        var proyecciones = new List<object>();
-        using (var conn = ConexionDB.CrearConexion())
-        {
-            conn.Open();
-            
-            // MODIFICACIÓN: Usamos subconsultas (COALESCE) para buscar promedios si no hay cruce exacto
-            string sql = @"
-                SELECT 
-                    s.idsiembra,
-                    t.nombre_terreno,
-                    cb.nombre_base as cultivo,
-                    s.fecha_siembra,
-                    COALESCE(cc.dias_cosecha_min, (SELECT AVG(dias_cosecha_min) FROM comportamiento_cultivo WHERE cultivo_base_id = cb.id_cultivo_base)) as dias_min,
-                    COALESCE(cc.dias_cosecha_max, (SELECT AVG(dias_cosecha_max) FROM comportamiento_cultivo WHERE cultivo_base_id = cb.id_cultivo_base)) as dias_max,
-                    t.total_hectareas,
-                    COALESCE(cc.rendimiento_esperado_ha, (SELECT AVG(rendimiento_esperado_ha) FROM comportamiento_cultivo WHERE cultivo_base_id = cb.id_cultivo_base)) as rendimiento,
-                    cc.nivel_riesgo
-                FROM siembras s
-                JOIN terrenos t ON s.idterreno = t.idterreno
-                JOIN cultivos_base cb ON s.cultivo_base_id = cb.id_cultivo_base
-                LEFT JOIN comportamiento_cultivo cc ON cc.cultivo_base_id = s.cultivo_base_id AND cc.clima_id = t.clima_id
-                WHERE t.idusuario = @uid AND t.ocupado = TRUE";
-
-            using (var cmd = new NpgsqlCommand(sql, conn))
-            {
-                cmd.Parameters.AddWithValue("uid", idUsuario);
-                using (var reader = cmd.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        DateTime fechaSiembra = Convert.ToDateTime(reader["fecha_siembra"]);
-                        
-                        // Extraemos los valores usando los nuevos alias
-                        int diasMin = reader["dias_min"] != DBNull.Value ? Convert.ToInt32(reader["dias_min"]) : 0;
-                        int diasMax = reader["dias_max"] != DBNull.Value ? Convert.ToInt32(reader["dias_max"]) : 0;
-                        double hectareas = Convert.ToDouble(reader["total_hectareas"]);
-                        double rendimiento = reader["rendimiento"] != DBNull.Value ? Convert.ToDouble(reader["rendimiento"]) : 0;
-                        
-                        int diasPromedio = (diasMin + diasMax) / 2;
-                        int diasTranscurridos = (DateTime.Now - fechaSiembra).Days;
-                        
-                        double progreso = 0;
-                        if (diasPromedio > 0) 
-                        {
-                            progreso = Math.Round(((double)diasTranscurridos / diasPromedio) * 100, 1);
-                            if (progreso > 100) progreso = 100;
-                            if (progreso < 0) progreso = 0;
-                        }
-
-                        proyecciones.Add(new {
-                            idSiembra = reader["idsiembra"],
-                            terreno = reader["nombre_terreno"].ToString(),
-                            cultivo = reader["cultivo"].ToString(),
-                            fechaSiembra = fechaSiembra.ToString("yyyy-MM-dd"),
-                            fechaEstimadaMin = diasMin > 0 ? fechaSiembra.AddDays(diasMin).ToString("dd/MMM/yyyy") : "N/A",
-                            fechaEstimadaMax = diasMax > 0 ? fechaSiembra.AddDays(diasMax).ToString("dd/MMM/yyyy") : "N/A",
-                            diasTranscurridos = diasTranscurridos,
-                            diasFaltantes = (diasPromedio - diasTranscurridos) > 0 ? (diasPromedio - diasTranscurridos) : 0,
-                            porcentajeProgreso = progreso,
-                            volumenEsperadoTon = Math.Round(hectareas * rendimiento, 2),
-                            nivelRiesgo = reader["nivel_riesgo"] != DBNull.Value ? reader["nivel_riesgo"].ToString() : "Promedio General" // Etiqueta nueva
-                        });
-                    }
-                }
-            }
-        }
-        return Ok(proyecciones);
-    }
-    catch (Exception ex)
-    {
-        return BadRequest(new { error = ex.Message });
-    }
-}
-    
-    // 3. INTELIGENCIA DE MERCADO (Conexión Financiera SNIIM)
+    // 3. INTELIGENCIA DE MERCADO: Balance Financiero (Utilidad Neta Final)[cite: 1, 6]
     [HttpGet("mercado/{idUsuario}")]
     public IActionResult GetInteligenciaMercado(int idUsuario)
     {
         try
         {
             var mercadoCrops = new List<object>();
-
             using (var conn = ConexionDB.CrearConexion())
             {
                 conn.Open();
 
-                // PASO 1: Identificar qué tiene sembrado el usuario y cuánto va a cosechar
-                var cultivosActivos = new List<dynamic>();
-               
-                // Dentro de EstadisticasController.cs -> GetInteligenciaMercado
-
+                // Identificar cultivos y sumar GASTOS reales de la tabla 'gastos'[cite: 1]
                 string sqlCultivos = @"
-                    SELECT 
-                        cb.id_cultivo_base, 
-                        cb.nombre_base as cultivo,
-                        SUM(t.total_hectareas * COALESCE(cc.rendimiento_esperado_ha, (SELECT AVG(rendimiento_esperado_ha) FROM comportamiento_cultivo WHERE cultivo_base_id = cb.id_cultivo_base), 0)) as volumen_toneladas
-                    FROM siembras s
-                    JOIN terrenos t ON s.idterreno = t.idterreno
-                    JOIN cultivos_base cb ON s.cultivo_base_id = cb.id_cultivo_base
-                    LEFT JOIN comportamiento_cultivo cc ON cc.cultivo_base_id = s.cultivo_base_id AND cc.clima_id = t.clima_id
-                    WHERE t.idusuario = @uid AND t.ocupado = TRUE
-                    GROUP BY cb.id_cultivo_base, cb.nombre_base";
-                
+                    SELECT cb.id_cultivo_base, cb.nombre_base as cultivo, s.idsiembra,
+                           SUM(t.total_hectareas * COALESCE(cc.rendimiento_esperado_ha, (SELECT AVG(rendimiento_esperado_ha) FROM comportamiento_cultivo WHERE cultivo_base_id = cb.id_cultivo_base), 0)) as vol_ton,
+                           COALESCE((SELECT SUM(monto) FROM gastos g WHERE g.idsiembra = s.idsiembra), 0) as total_gastos
+                    FROM siembras s JOIN terrenos t ON s.idterreno = t.idterreno 
+                    JOIN cultivos_base cb ON s.cultivo_base_id = cb.id_cultivo_base 
+                    LEFT JOIN comportamiento_cultivo cc ON cc.cultivo_base_id = s.cultivo_base_id AND cc.clima_id = t.clima_id 
+                    WHERE t.idusuario = @uid AND t.ocupado = TRUE 
+                    GROUP BY cb.id_cultivo_base, cb.nombre_base, s.idsiembra";
 
-                using (var cmdC = new NpgsqlCommand(sqlCultivos, conn))
+                var listaActivos = new List<dynamic>();
+                using (var cmd = new NpgsqlCommand(sqlCultivos, conn))
                 {
-                    cmdC.Parameters.AddWithValue("uid", idUsuario);
-                    using (var reader = cmdC.ExecuteReader())
+                    cmd.Parameters.AddWithValue("uid", idUsuario);
+                    using (var reader = cmd.ExecuteReader())
                     {
-                        while (reader.Read())
-                        {
-                            cultivosActivos.Add(new {
-                                IdCultivoBase = Convert.ToInt32(reader["id_cultivo_base"]),
-                                Cultivo = reader["cultivo"].ToString(),
-                                VolumenTon = Convert.ToDouble(reader["volumen_toneladas"])
+                        while (reader.Read()) {
+                            listaActivos.Add(new { 
+                                Id = Convert.ToInt32(reader["id_cultivo_base"]), 
+                                Cultivo = reader["cultivo"].ToString(), 
+                                Vol = Convert.ToDouble(reader["vol_ton"]), 
+                                Gastos = Convert.ToDouble(reader["total_gastos"]) 
                             });
                         }
                     }
                 }
 
-                // PASO 2: Por cada cultivo activo, extraemos su inteligencia de mercado
-                foreach (var crop in cultivosActivos)
+                foreach (var crop in listaActivos)
                 {
-                    int cid = crop.IdCultivoBase;
-                    double precioPromedioKg = 0;
-
-                    // A. Calcular Precio Promedio por Kg (Considerando presentaciones)
-                    string sqlPrecioProm = @"
-                        SELECT AVG(hp.precio_frec / NULLIF(hp.presentacion_kg, 0)) as precio_promedio_kg
-                        FROM historico_precios hp
-                        JOIN productos p ON hp.producto_id = p.id
-                        WHERE p.cultivo_base_id = @cid";
-
-                    using (var cmdP = new NpgsqlCommand(sqlPrecioProm, conn))
-                    {
-                        cmdP.Parameters.AddWithValue("cid", cid);
-                        var result = cmdP.ExecuteScalar();
-                        if (result != DBNull.Value) precioPromedioKg = Convert.ToDouble(result);
+                    // Precio Promedio por Kg (SNIIM)[cite: 1]
+                    double precioKg = 0;
+                    string sqlP = "SELECT COALESCE(AVG(hp.precio_frec / NULLIF(hp.presentacion_kg, 0)), 0) FROM historico_precios hp JOIN productos p ON hp.producto_id = p.id WHERE p.cultivo_base_id = @cid";
+                    using (var cmdP = new NpgsqlCommand(sqlP, conn)) { 
+                        cmdP.Parameters.AddWithValue("cid", crop.Id); 
+                        precioKg = Convert.ToDouble(cmdP.ExecuteScalar()); 
                     }
 
-                    // B. Radar de Mejores Destinos (Top 3 mercados pagando mejor en el último reporte)
-                    var topDestinos = new List<object>();
-                    string sqlTop = @"
-                        SELECT d.estado, d.nombre_mercado, (hp.precio_frec / NULLIF(hp.presentacion_kg, 0)) as precio_kg
-                        FROM historico_precios hp
-                        JOIN destinos d ON hp.destino_id = d.id
-                        JOIN productos p ON hp.producto_id = p.id
-                        WHERE p.cultivo_base_id = @cid
-                          AND hp.fecha_reporte = (SELECT MAX(fecha_reporte) FROM historico_precios hp2 JOIN productos p2 ON hp2.producto_id = p2.id WHERE p2.cultivo_base_id = @cid)
-                        ORDER BY precio_kg DESC
-                        LIMIT 3";
-
-                    using (var cmdT = new NpgsqlCommand(sqlTop, conn))
-                    {
-                        cmdT.Parameters.AddWithValue("cid", cid);
-                        using (var reader = cmdT.ExecuteReader())
-                        {
-                            while (reader.Read())
-                            {
-                                topDestinos.Add(new {
-                                    estado = reader["estado"].ToString(),
-                                    mercado = reader["nombre_mercado"].ToString(),
-                                    precioKg = Math.Round(Convert.ToDouble(reader["precio_kg"]), 2)
-                                });
-                            }
+                    // Radar de Mejores Mercados (Destinos)[cite: 1, 6]
+                    var topMercados = new List<object>();
+                    string sqlT = @"SELECT d.estado, d.nombre_mercado, (hp.precio_frec / NULLIF(hp.presentacion_kg, 0)) as p_kg 
+                                    FROM historico_precios hp JOIN destinos d ON hp.destino_id = d.id JOIN productos p ON hp.producto_id = p.id 
+                                    WHERE p.cultivo_base_id = @cid AND hp.fecha_reporte = (SELECT MAX(fecha_reporte) FROM historico_precios hp2 JOIN productos p2 ON hp2.producto_id = p2.id WHERE p2.cultivo_base_id = @cid) 
+                                    ORDER BY p_kg DESC LIMIT 3";
+                    using (var cmdT = new NpgsqlCommand(sqlT, conn)) {
+                        cmdT.Parameters.AddWithValue("cid", crop.Id);
+                        using (var rT = cmdT.ExecuteReader()) { 
+                            while (rT.Read()) { 
+                                topMercados.Add(new { 
+                                    estado = rT["estado"].ToString(), 
+                                    mercado = rT["nombre_mercado"].ToString(), 
+                                    precioKg = Math.Round(Convert.ToDouble(rT["p_kg"]), 2) 
+                                }); 
+                            } 
                         }
                     }
 
-                    // C. Volatilidad (Historial de promedios para gráfica de líneas)
+                    // Historial de Volatilidad (Gráfica de Líneas)[cite: 1, 6]
                     var volatilidad = new List<object>();
-                    string sqlVol = @"
-                        SELECT TO_CHAR(hp.fecha_reporte, 'DD/MM/YYYY') as fecha, 
-                               AVG(hp.precio_min / NULLIF(hp.presentacion_kg, 0)) as min_kg, 
-                               AVG(hp.precio_max / NULLIF(hp.presentacion_kg, 0)) as max_kg, 
-                               AVG(hp.precio_frec / NULLIF(hp.presentacion_kg, 0)) as frec_kg
-                        FROM historico_precios hp
-                        JOIN productos p ON hp.producto_id = p.id
-                        WHERE p.cultivo_base_id = @cid
-                        GROUP BY hp.fecha_reporte
-                        ORDER BY hp.fecha_reporte ASC
-                        LIMIT 15";
-
-                    using (var cmdV = new NpgsqlCommand(sqlVol, conn))
-                    {
-                        cmdV.Parameters.AddWithValue("cid", cid);
-                        using (var reader = cmdV.ExecuteReader())
-                        {
-                            while (reader.Read())
-                            {
-                                volatilidad.Add(new {
-                                    fecha = reader["fecha"].ToString(),
-                                    min = Math.Round(Convert.ToDouble(reader["min_kg"]), 2),
-                                    max = Math.Round(Convert.ToDouble(reader["max_kg"]), 2),
-                                    frec = Math.Round(Convert.ToDouble(reader["frec_kg"]), 2)
-                                });
-                            }
+                    string sqlV = @"SELECT TO_CHAR(hp.fecha_reporte, 'DD/MM/YYYY') as f, 
+                                           AVG(hp.precio_min / NULLIF(hp.presentacion_kg, 0)) as mi, 
+                                           AVG(hp.precio_max / NULLIF(hp.presentacion_kg, 0)) as ma, 
+                                           AVG(hp.precio_frec / NULLIF(hp.presentacion_kg, 0)) as fr 
+                                    FROM historico_precios hp JOIN productos p ON hp.producto_id = p.id 
+                                    WHERE p.cultivo_base_id = @cid GROUP BY hp.fecha_reporte ORDER BY hp.fecha_reporte ASC LIMIT 15";
+                    using (var cmdV = new NpgsqlCommand(sqlV, conn)) {
+                        cmdV.Parameters.AddWithValue("cid", crop.Id);
+                        using (var rV = cmdV.ExecuteReader()) { 
+                            while (rV.Read()) { 
+                                volatilidad.Add(new { 
+                                    fecha = rV["f"].ToString(), 
+                                    min = Math.Round(Convert.ToDouble(rV["mi"]), 2), 
+                                    max = Math.Round(Convert.ToDouble(rV["ma"]), 2), 
+                                    frec = Math.Round(Convert.ToDouble(rV["fr"]), 2) 
+                                }); 
+                            } 
                         }
                     }
 
-                    // D. Ensamblar todo (Matemáticas financieras: Toneladas a Kilos * Precio)
-                    double volumenKilos = crop.VolumenTon * 1000;
-                    double ingresoBrutoEstimado = Math.Round(volumenKilos * precioPromedioKg, 2);
-
-                    mercadoCrops.Add(new
-                    {
+                    // Matemáticas Financieras Finales[cite: 1, 6]
+                    double ingresoBruto = (crop.Vol * 1000) * precioKg;
+                    mercadoCrops.Add(new {
                         cultivo = crop.Cultivo,
-                        volumenEstimadoTon = crop.VolumenTon,
-                        precioPromedioMercadoKg = Math.Round(precioPromedioKg, 2),
-                        ingresoBrutoEstimadoMXN = ingresoBrutoEstimado,
-                        topMercados = topDestinos,
+                        volumenEstimadoTon = crop.Vol,
+                        precioPromedioMercadoKg = Math.Round(precioKg, 2),
+                        utilidadNetaMXN = Math.Round(ingresoBruto - crop.Gastos, 2), // Beneficio Final (Ingreso - Gasto)[cite: 6]
+                        topMercados = topMercados,
                         graficaVolatilidad = volatilidad
                     });
                 }
-
-                return Ok(mercadoCrops);
             }
+            return Ok(mercadoCrops);
         }
-        catch (Exception ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
+        catch (Exception ex) { return BadRequest(new { error = ex.Message }); }
     }
-    
 }
 
 // --- CONTROLADOR DE CATÁLOGOS ---
@@ -874,11 +776,6 @@ public class CatalogosController : ControllerBase
         } catch (Exception ex) { return BadRequest(new { error = ex.Message }); }
     }
 }
-
-
-
-// --- MODELOS ---
-
 
 public class LoginRequest { public string Correo { get; set; } = string.Empty; public string Password { get; set; } = string.Empty; }
 public class UsuarioRequest {
