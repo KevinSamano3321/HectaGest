@@ -777,6 +777,69 @@ public class CatalogosController : ControllerBase
     }
 }
 
+// --- CONTROLADOR DE USUARIOS (PERFIL) ---
+[ApiController]
+[Route("api/[controller]")]
+public class UsuariosController : ControllerBase
+{
+    [HttpGet("{id}")]
+    public IActionResult GetUsuario(int id)
+    {
+        try {
+            using (var conn = ConexionDB.CrearConexion()) {
+                conn.Open();
+                string sql = "SELECT nombre, apellidos, numero_celular, correo FROM usuarios WHERE idusuario = @id";
+                using (var cmd = new NpgsqlCommand(sql, conn)) {
+                    cmd.Parameters.AddWithValue("id", id);
+                    using (var reader = cmd.ExecuteReader()) {
+                        if (reader.Read()) {
+                            return Ok(new {
+                                nombre = reader["nombre"].ToString(),
+                                apellidos = reader["apellidos"].ToString(),
+                                numero_celular = reader["numero_celular"].ToString(),
+                                correo = reader["correo"].ToString()
+                            });
+                        }
+                    }
+                }
+            }
+            return NotFound(new { mensaje = "Usuario no encontrado" });
+        } catch (Exception ex) { return BadRequest(new { error = ex.Message }); }
+    }
+
+    [HttpPut("{id}")]
+    public IActionResult ActualizarUsuario(int id, [FromBody] UpdateUsuarioRequest datos)
+    {
+        try {
+            using (var conn = ConexionDB.CrearConexion()) {
+                conn.Open();
+                string sql = @"UPDATE usuarios 
+                               SET nombre = @nom, apellidos = @ape, numero_celular = @cel, correo = @correo 
+                               WHERE idusuario = @id";
+                using (var cmd = new NpgsqlCommand(sql, conn)) {
+                    cmd.Parameters.AddWithValue("id", id);
+                    cmd.Parameters.AddWithValue("nom", datos.Nombre.Trim());
+                    cmd.Parameters.AddWithValue("ape", datos.Apellidos.Trim());
+                    cmd.Parameters.AddWithValue("cel", datos.Numero_celular ?? "");
+                    cmd.Parameters.AddWithValue("correo", datos.Correo.Trim().ToLower());
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            return Ok(new { mensaje = "Perfil actualizado correctamente." });
+        } catch (Exception ex) { return BadRequest(new { error = ex.Message }); }
+    }
+}
+
+// Agrégalo al final con tus otros modelos
+public class UpdateUsuarioRequest {
+    public string Nombre { get; set; } = string.Empty;
+    public string Apellidos { get; set; } = string.Empty;
+    public string Numero_celular { get; set; } = string.Empty;
+    public string Correo { get; set; } = string.Empty;
+}
+
+
+
 public class LoginRequest { public string Correo { get; set; } = string.Empty; public string Password { get; set; } = string.Empty; }
 public class UsuarioRequest {
     public string Nombre { get; set; } = string.Empty;
