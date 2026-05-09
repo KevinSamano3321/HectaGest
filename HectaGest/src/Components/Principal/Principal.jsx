@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './Principal.css';
 import logoHectagest from '../../assets/Logo.png';
 import Terreno from '../Terreno/Terreno';
@@ -7,14 +7,15 @@ import Siembra from '../Siembra/Siembra';
 import ConsultarPrecios from "../Consultar precios/ConsultarPrecios.jsx";
 import DashboardEstadisticas from '../Estadisticas/DashboardEstadisticas.jsx';
 import Gastos from '../Gastos/Gastos.jsx';
+import CalculadoraRentabilidad from "../Calculadora Rentabilidad/CalculadoraRentabilidad.jsx";
 
 export default function Principal() {
   const navigate = useNavigate();
-  
-  // CAMBIO 1: El estado inicial ahora es 'estadisticas' para cargar directamente ese módulo[cite: 8]
   const [seccionActiva, setSeccionActiva] = useState('estadisticas');
 
-  const [nombreUsuario, setNombreUsuario] = useState(localStorage.getItem('usuarioNombre') || 'Kevin');
+  // Estado inicial del nombre (se apoya en el LocalStorage)
+  const [nombreUsuario, setNombreUsuario] = useState(localStorage.getItem('usuarioNombre') || 'Usuario');
+
   const [mostrarModalPerfil, setMostrarModalPerfil] = useState(false);
   const [mensajePerfil, setMensajePerfil] = useState({ titulo: '', cuerpo: '', esError: false });
   const [mostrarAviso, setMostrarAviso] = useState(false);
@@ -23,20 +24,50 @@ export default function Principal() {
     nombre: '',
     apellidos: '',
     numero_celular: '',
-    sexo: '',
-    fecha_nacimiento: '',
     correo: ''
   });
 
+  // 1. Sincronización Automática: Al cargar la pantalla, busca los datos reales en el servidor
+  useEffect(() => {
+    const sincronizarUsuario = async () => {
+      const id = localStorage.getItem('usuarioId');
+      if (!id) return;
+
+      try {
+        const res = await fetch(`http://localhost:5000/api/usuarios/${id}`);
+        if (res.ok) {
+          const data = await res.json();
+          setNombreUsuario(data.nombre);
+          localStorage.setItem('usuarioNombre', data.nombre);
+        }
+      } catch (err) {
+        console.error("Error de sincronización inicial:", err);
+      }
+    };
+    sincronizarUsuario();
+  }, []);
+
   const inicial = nombreUsuario.charAt(0).toUpperCase();
 
-  const abrirModalPerfil = () => {
-    setPerfil({
-      ...perfil,
-      nombre: nombreUsuario,
-      correo: localStorage.getItem('usuarioCorreo') || ''
-    });
+  // Función para cargar los datos completos en el modal
+  const abrirModalPerfil = async () => {
     setMostrarModalPerfil(true);
+    const idUsuario = localStorage.getItem('usuarioId');
+
+    try {
+      const res = await fetch(`http://localhost:5000/api/usuarios/${idUsuario}`);
+      if (res.ok) {
+        const data = await res.json();
+        setPerfil({
+          nombre: data.nombre,
+          apellidos: data.apellidos,
+          numero_celular: data.numero_celular,
+          correo: data.correo
+        });
+      }
+    } catch (err) {
+      console.error("Error al cargar datos del perfil:", err);
+    }
   };
 
   const guardarPerfil = async (e) => {
@@ -51,6 +82,7 @@ export default function Principal() {
       });
 
       if (response.ok) {
+        // Actualizamos LocalStorage y Estado para reflejar el cambio de inmediato
         localStorage.setItem('usuarioNombre', perfil.nombre);
         setNombreUsuario(perfil.nombre);
 
@@ -62,7 +94,7 @@ export default function Principal() {
         setMostrarAviso(true);
       }
     } catch (err) {
-      setMensajePerfil({ titulo: "Error", cuerpo: "Sin conexión con el servidor", esError: err });
+      setMensajePerfil({ titulo: "Error", cuerpo: "Sin conexión con el servidor", esError: true });
       setMostrarAviso(true);
     }
   };
@@ -78,15 +110,15 @@ export default function Principal() {
           </div>
 
           <nav className="sidebar-menu">
-            {/* CAMBIO 2: Se eliminó el botón de 'Inicio' de este apartado[cite: 8] */}
             <button className={`menu-item ${seccionActiva === 'terreno' ? 'active' : ''}`} onClick={() => setSeccionActiva('terreno')}>Terrenos</button>
             <button className={`menu-item ${seccionActiva === 'siembra' ? 'active' : ''}`} onClick={() => setSeccionActiva('siembra')}>Siembras</button>
-            <button className={`menu-item ${seccionActiva === 'gastos' ? 'active' : ''}`} onClick={() => setSeccionActiva('gastos')}>Gastos y Utilidad</button>
+            <button className={`menu-item ${seccionActiva === 'gastos' ? 'active' : ''}`} onClick={() => setSeccionActiva('gastos')}>Gastos Operativos</button>
+            <button className={`menu-item ${seccionActiva === 'calculadora' ? 'active' : ''}`} onClick={() => setSeccionActiva('calculadora')}>Simulador de Ganancia</button>
             <button className={`menu-item ${seccionActiva === 'estadisticas' ? 'active' : ''}`} onClick={() => setSeccionActiva('estadisticas')}>Estadísticas</button>
             <button className={`menu-item ${seccionActiva === 'precios' ? 'active' : ''}`} onClick={() => setSeccionActiva('precios')}>Consultar precios</button>
           </nav>
 
-          <button className="logout-btn" onClick={() => navigate('/')}>Cerrar Sesión</button>
+          <button className="logout-btn" onClick={() => { localStorage.clear(); navigate('/'); }}>Cerrar Sesión</button>
         </aside>
 
         <main className="main-content">
@@ -102,10 +134,10 @@ export default function Principal() {
           </header>
 
           <div className="dashboard-body">
-            {/* CAMBIO 3: Se eliminó el renderizado condicional de la sección 'inicio'[cite: 8] */}
             {seccionActiva === 'terreno' && <Terreno />}
             {seccionActiva === 'siembra' && <Siembra />}
             {seccionActiva === 'gastos' && <Gastos />}
+            {seccionActiva === 'calculadora' && <CalculadoraRentabilidad />}
             {seccionActiva === 'estadisticas' && <DashboardEstadisticas />}
             {seccionActiva === 'precios' && <ConsultarPrecios />}
           </div>

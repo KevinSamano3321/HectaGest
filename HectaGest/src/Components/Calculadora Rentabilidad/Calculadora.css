@@ -1,0 +1,86 @@
+.calculadora-container { padding: 20px; max-width: 1200px; margin: 0 auto; }
+
+.calc-top-bar {
+    background: white; padding: 25px;
+    border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 30px;
+    border: 1px solid #eee;
+}
+
+/* Tabs para cambiar modo */
+.modo-tabs {
+    display: flex; gap: 15px; margin-bottom: 25px;
+    border-bottom: 2px solid #eee; padding-bottom: 15px;
+}
+.tab-btn {
+    background: #f5f5f5; color: #666; border: none; padding: 10px 25px;
+    border-radius: 25px; font-weight: bold; font-size: 1rem; cursor: pointer;
+    transition: 0.3s;
+}
+.tab-btn.active { background: #2e7d32; color: white; box-shadow: 0 4px 10px rgba(46,125,50,0.3); }
+
+/* Inputs y Sliders */
+.calc-inputs-container { display: flex; gap: 30px; flex-wrap: wrap; align-items: flex-end; }
+.manual-inputs-row { display: flex; gap: 20px; flex: 1; }
+.input-group { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.input-group label { font-weight: bold; color: #444; font-size: 0.9rem; }
+.input-group select, .input-group input[type="number"] { padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 1rem; outline: none; }
+.slider-group { flex: 2; min-width: 300px; }
+
+.slider-container { display: flex; align-items: center; gap: 15px; }
+.slider-container input[type="range"] { flex: 1; accent-color: #2e7d32; }
+.precio-badge { background: #e8f5e9; color: #2e7d32; padding: 8px 20px; border-radius: 20px; font-weight: bold; font-size: 1.1rem; }
+
+/* Grilla Principal */
+.calc-main-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px; }
+
+/* Tarjeta Ganancia */
+.card-principal-neta {
+    background: linear-gradient(135deg, #1b5e20, #2e7d32); color: white;
+    padding: 40px; border-radius: 20px; text-align: center; margin-bottom: 20px;
+    box-shadow: 0 10px 20px rgba(46,125,50,0.2);
+}
+.card-principal-neta h1 { font-size: 3.5rem; margin: 10px 0; }
+.card-principal-neta h1.negativo { color: #ffab91; }
+.margen-tag { background: rgba(255,255,255,0.2); display: inline-block; padding: 6px 18px; border-radius: 15px; font-weight: bold; }
+
+/* Mini Stats */
+.mini-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.mini-card { background: white; padding: 20px; border-radius: 15px; border: 1px solid #eee; text-align: center; }
+.mini-card strong { display: block; color: #666; font-size: 0.85rem; margin-bottom: 5px; text-transform: uppercase; }
+.mini-card p { font-size: 1.3rem; font-weight: 800; margin: 0; color: #333; }
+.error-text { color: #d32f2f !important; }
+.gasto-text { color: #f57c00 !important; }
+
+/* Formulario Imprevistos */
+.form-card { background: #fff; padding: 25px; border-radius: 15px; border: 1px solid #eee; margin-bottom: 20px; }
+.form-card h4 { margin-top: 0; color: #333; margin-bottom: 5px; font-size: 1.2rem; }
+.form-desc { font-size: 0.85rem; color: #666; margin-bottom: 20px; }
+.form-card form { display: flex; flex-direction: column; gap: 12px; }
+.form-card input, .form-card select { padding: 12px; border-radius: 8px; border: 1px solid #ddd; outline: none; }
+.btn-add-imprevisto {
+    background: #d32f2f; color: white; border: none; padding: 14px;
+    border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; transition: 0.3s;
+}
+.btn-add-imprevisto:hover { background: #b71c1c; }
+
+/* Especial Formulario Manual */
+.manual-form-card { background: #fff8e1; border: 1px solid #ffe082; }
+
+/* Historial */
+.historial-imprevistos { background: #fafafa; padding: 20px; border-radius: 15px; border: 1px solid #eee; max-height: 350px; overflow-y: auto; }
+.historial-imprevistos h5 { margin-top: 0; font-size: 1.1rem; margin-bottom: 15px; color: #333; }
+.imp-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid #e0e0e0;
+}
+.imp-row:last-child { border-bottom: none; }
+.imp-info strong { display: block; font-size: 0.95rem; color: #d32f2f; }
+.imp-info small { color: #888; }
+.imp-info p { margin: 5px 0 0 0; font-size: 0.85rem; color: #555; }
+.imp-monto { color: #d32f2f; font-weight: 900; font-size: 1.1rem; }
+
+@media (max-width: 768px) {
+    .calc-inputs-container { flex-direction: column; align-items: stretch; }
+    .calc-main-grid { grid-template-columns: 1fr; }
+    .manual-inputs-row { flex-direction: column; }
+}

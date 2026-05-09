@@ -26,6 +26,7 @@ export default function Login() {
         const data = await response.json();
         console.log("Bienvenido a HectaGest:", data.nombre);
         localStorage.setItem('usuarioId', data.id);
+        localStorage.setItem('usuarioNombre', data.nombre); // Aquí se guarda "Imanol"
         navigate('/principal');
       } else {
         alert("Usuario o contraseña incorrectos. Intenta de nuevo.");
