@@ -86,15 +86,12 @@
 }
 
 .btn-delete {
-    background: #fff1f0;
-    color: #c62828;
-    padding: 12px;
-    border-radius: 25px;
-    border: 1px solid #ffcdd2;
-    font-weight: bold;
-    cursor: pointer;
-    width: 100%;
-    margin-top: 5px;
+    background-color: #d32f2f !important; /* Rojo fuerte */
+    color: white !important;              /* Letra blanca */
+    border: none;
+    -webkit-tap-highlight-color: transparent; /* Quita el destello azul en móvil */
+    outline: none;
+    transition: none; /* Evita cambios de tono al presionar */
 }
 
 .modal-overlay {

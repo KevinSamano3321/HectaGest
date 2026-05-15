@@ -1,13 +1,22 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import './Gastos.css';
 
 export default function Gastos() {
     const [siembras, setSiembras] = useState([]);
     const [siembraSeleccionada, setSiembraSeleccionada] = useState(null);
     const [listaGastos, setListaGastos] = useState([]);
-    const [nuevoGasto, setNuevoGasto] = useState({ concepto: '', monto: '', fecha: new Date().toISOString().split('T')[0] });
+    const [nuevoGasto, setNuevoGasto] = useState({ 
+        concepto: '', 
+        monto: '', 
+        fecha: new Date().toISOString().split('T')[0] 
+    });
     
-    // Estados financieros dinámicos
+    const [gastoEditando, setGastoEditando] = useState(null); 
+
+    // Estados para la Ventana Emergente (Modal)
+    const [mostrarModal, setMostrarModal] = useState(false);
+    const [idGastoABorrar, setIdGastoABorrar] = useState(null);
+
     const [precioMercado, setPrecioMercado] = useState(0);
     const [ingresoBruto, setIngresoBruto] = useState(0);
 
@@ -19,50 +28,46 @@ export default function Gastos() {
             .then(data => setSiembras(Array.isArray(data) ? data : []));
     }, [idUsuario]);
 
-    const cargarDatosFinancieros = async (idSiembra) => {
-    if (!idSiembra) return;
-    const s = siembras.find(x => x.id === parseInt(idSiembra));
-    setSiembraSeleccionada(s);
+    const cargarDatosFinancieros = useCallback(async (idSiembra) => {
+        if (!idSiembra) return;
+        const s = siembras.find(x => x.id === parseInt(idSiembra));
+        setSiembraSeleccionada(s);
 
-    try {
-        // 1. Cargar la lista de gastos individuales
-        const resG = await fetch(`http://localhost:5000/api/gastos/${idSiembra}`);
-        const dataG = await resG.json();
-        setListaGastos(Array.isArray(dataG) ? dataG : []);
+        try {
+            // Se usa "Gastos" para coincidir con el GastosController en C#
+            const resG = await fetch(`http://localhost:5000/api/Gastos/${idSiembra}`);
+            const dataG = await resG.json();
+            setListaGastos(Array.isArray(dataG) ? dataG : []);
 
-        // 2. Obtener la inteligencia de mercado (donde viene el ingreso bruto real)
-        const resM = await fetch(`http://localhost:5000/api/estadisticas/mercado/${idUsuario}`);
-        const dataM = await resM.json();
-        
-        // Buscamos el cultivo comparando nombres sin espacios y en minúsculas
-        const infoMercado = dataM.find(m => 
-            m.cultivo.trim().toLowerCase() === s.cultivo.trim().toLowerCase()
-        );
-        
-        if (infoMercado) {
-            // Sincronizamos con los nuevos nombres del controlador
-            setPrecioMercado(infoMercado.precioPromedioMercadoKg || 0);
+            const resM = await fetch(`http://localhost:5000/api/estadisticas/mercado/${idUsuario}`);
+            const dataM = await resM.json();
             
-            // Calculamos el Ingreso Bruto: (Volumen Ton * 1000 * Precio Kg)[cite: 6]
-            // Nota: Usamos el cálculo directo para que la suma sea coherente con la tabla de abajo
-            const ingresoCalculado = (infoMercado.volumenEstimadoTon * 1000) * infoMercado.precioPromedioMercadoKg;
-            setIngresoBruto(ingresoCalculado || 0);
-        } else {
-            // Respaldo si no hay datos en el SNIIM[cite: 4]
-            const rendimientoTon = parseFloat(s.rendimiento_estimado) || 0;
-            const precioRespaldo = 15; 
-            setPrecioMercado(precioRespaldo);
-            setIngresoBruto(rendimientoTon * 1000 * precioRespaldo);
+            const infoMercado = dataM.find(m => 
+                m.cultivo.trim().toLowerCase() === s.cultivo.trim().toLowerCase()
+            );
+            
+            if (infoMercado) {
+                setPrecioMercado(infoMercado.precioPromedioMercadoKg || 0);
+                const ingresoCalculado = (infoMercado.volumenEstimadoTon * 1000) * infoMercado.precioPromedioMercadoKg;
+                setIngresoBruto(ingresoCalculado || 0);
+            }
+        } catch (err) {
+            console.error("Error al sincronizar datos financieros:", err);
         }
-    } catch (err) {
-        console.error("Error al sincronizar datos financieros:", err);
-    }
-};
+    }, [idUsuario, siembras]);
 
     const guardarGasto = async (e) => {
         e.preventDefault();
-        const response = await fetch('http://localhost:5000/api/gastos', {
-            method: 'POST',
+        
+        // El ID se pasa en la URL para PUT, evitando el error 405
+        const url = gastoEditando 
+            ? `http://localhost:5000/api/Gastos/${gastoEditando}` 
+            : 'http://localhost:5000/api/Gastos';
+            
+        const method = gastoEditando ? 'PUT' : 'POST';
+
+        const response = await fetch(url, {
+            method: method,
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 IdSiembra: parseInt(siembraSeleccionada.id),
@@ -74,12 +79,50 @@ export default function Gastos() {
         });
 
         if (response.ok) {
-            setNuevoGasto({ concepto: '', monto: '', fecha: new Date().toISOString().split('T')[0] });
+            cancelarEdicion();
             cargarDatosFinancieros(siembraSeleccionada.id);
         }
     };
 
-    // Validación para evitar NaN en el total[cite: 3]
+    const prepararEdicion = (gasto) => {
+        const partes = gasto.fecha.split('/');
+        const fechaISO = `${partes[2]}-${partes[1]}-${partes[0]}`;
+
+        setNuevoGasto({
+            concepto: gasto.concepto,
+            monto: gasto.monto,
+            fecha: fechaISO
+        });
+        setGastoEditando(gasto.id);
+    };
+
+    const cancelarEdicion = () => {
+        setNuevoGasto({ concepto: '', monto: '', fecha: new Date().toISOString().split('T')[0] });
+        setGastoEditando(null);
+    };
+
+    // Funciones para el Modal de confirmación
+    const abrirModalConfirmacion = (id) => {
+        setIdGastoABorrar(id);
+        setMostrarModal(true);
+    };
+
+    const confirmarBorrado = async () => {
+        try {
+            const response = await fetch(`http://localhost:5000/api/Gastos/${idGastoABorrar}`, {
+                method: 'DELETE'
+            });
+
+            if (response.ok) {
+                cargarDatosFinancieros(siembraSeleccionada.id);
+                if (gastoEditando === idGastoABorrar) cancelarEdicion();
+            }
+        } catch (error) {
+            console.error("Error al borrar registro:", error);
+        }
+        setMostrarModal(false);
+    };
+
     const totalGastos = listaGastos.reduce((acc, curr) => acc + (curr.monto || 0), 0);
     const utilidadReal = (ingresoBruto || 0) - totalGastos;
 
@@ -87,6 +130,19 @@ export default function Gastos() {
         <div className="gastos-view-container">
             <h2 className="view-title">Gastos y Utilidad</h2>
             
+            {mostrarModal && (
+                <div className="modal-overlay-gastos">
+                    <div className="modal-confirm-card">
+                        <h3>¿Eliminar Gasto?</h3>
+                        <p>Esta acción no se puede deshacer.</p>
+                        <div className="modal-btns-row">
+                            <button className="btn-modal-cancel" onClick={() => setMostrarModal(false)}>Cancelar</button>
+                            <button className="btn-modal-confirm" onClick={confirmarBorrado}>Eliminar</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <div className="siembra-selector-card">
                 <label>Cultivo a Evaluar:</label>
                 <select onChange={(e) => cargarDatosFinancieros(e.target.value)}>
@@ -103,7 +159,15 @@ export default function Gastos() {
                         <input type="text" placeholder="Concepto de gasto" value={nuevoGasto.concepto} onChange={(e) => setNuevoGasto({...nuevoGasto, concepto: e.target.value})} required />
                         <input type="number" step="0.01" placeholder="Monto ($)" value={nuevoGasto.monto} onChange={(e) => setNuevoGasto({...nuevoGasto, monto: e.target.value})} required />
                         <input type="date" value={nuevoGasto.fecha} onChange={(e) => setNuevoGasto({...nuevoGasto, fecha: e.target.value})} required />
-                        <button type="submit" className="btn-registrar-gasto">REGISTRAR GASTO</button>
+                        
+                        <div className="form-actions-container">
+                            <button type="submit" className="btn-registrar-gasto">
+                                {gastoEditando ? 'ACTUALIZAR' : 'REGISTRAR GASTO'}
+                            </button>
+                            {gastoEditando && (
+                                <button type="button" className="btn-cancel-edit-x" onClick={cancelarEdicion}>✕</button>
+                            )}
+                        </div>
                     </form>
 
                     <table className="tabla-gastos-hectagest">
@@ -112,6 +176,7 @@ export default function Gastos() {
                                 <th>CONCEPTO</th>
                                 <th style={{textAlign: 'center'}}>FECHA</th>
                                 <th style={{textAlign: 'right'}}>MONTO</th>
+                                <th style={{width: '90px'}}></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -119,9 +184,12 @@ export default function Gastos() {
                                 <tr key={g.id}>
                                     <td>{g.concepto}</td>
                                     <td style={{textAlign: 'center'}}>{g.fecha}</td>
-                                    {/* Protección contra undefined para evitar pantalla en blanco[cite: 3] */}
                                     <td style={{textAlign: 'right', fontWeight: 'bold'}}>
                                         ${(g.monto || 0).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
+                                    </td>
+                                    <td className="acciones-td">
+                                        <button className="btn-accion btn-edit" onClick={() => prepararEdicion(g)}>✏️</button>
+                                        <button className="btn-accion btn-delete" onClick={() => abrirModalConfirmacion(g.id)}>🗑️</button>
                                     </td>
                                 </tr>
                             ))}
@@ -144,7 +212,6 @@ export default function Gastos() {
                             </strong>
                         </div>
                         <div className="precio-referencia">
-                            {/* Protección adicional para toFixed[cite: 3] */}
                              Basado en precio SNIIM: <strong>${(precioMercado || 0).toFixed(2)}/Kg</strong>
                         </div>
                     </div>

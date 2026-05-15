@@ -76,7 +76,7 @@ export default function Siembra() {
         abrirModalInfo("Error", `Servidor respondió con error`, true);
       }
     } catch (err) {
-      abrirModalInfo("Error", "No se pudo conectar con el servidor", true);
+      abrirModalInfo("Error", "No se pudo conectar con el servidor" + err, true);
     }
   };
 
@@ -92,7 +92,7 @@ export default function Siembra() {
         abrirModalInfo("Error", "No se pudo finalizar la siembra", true);
       }
     } catch (err) {
-      abrirModalInfo("Error", "Sin conexión con el servidor", true);
+      abrirModalInfo("Error", "Sin conexión con el servidor" + err, true);
     }
   };
 
@@ -122,23 +122,9 @@ export default function Siembra() {
                     <div className="detalle-item"><strong>Área</strong><p>{siembraSeleccionada.hectareas} Ha</p></div>
                     <div className="detalle-item"><strong>Inicio</strong><p>{new Date(siembraSeleccionada.fecha_inicio).toLocaleDateString()}</p></div>
                   </div>
-
-                  <div className="info-seccion">
-                    <div className="info-item">
-                      <strong>Rendimiento Estimado</strong>
-                      {/* SE MUESTRA EL DATO REAL CALCULADO POR EL BACKEND */}
-                      <p className="info-dato">{siembraSeleccionada.rendimiento_estimado !== "N/A" ? `${siembraSeleccionada.rendimiento_estimado} Ton` : 'N/A'}</p>
-                    </div>
-                    <div className="info-item">
-                      <strong>Fecha Tentativa de Cosecha</strong>
-                      {/* SE MUESTRA LA FECHA REAL */}
-                      <p className="info-dato">{siembraSeleccionada.fecha_cosecha}</p>
-                    </div>
-                    <span className="badge-estado">{siembraSeleccionada.estado}</span>
-                  </div>
-
+                  
                   <div className="detalles-actions">
-                    <button className="btn-update">Registrar Imprevisto</button>
+                   {/* <button className="btn-update">Registrar Imprevisto</button> */}
                     <button className="btn-delete" onClick={() => setPreguntarFinalizar(true)}>Finalizar Siembra</button>
                   </div>
                 </div>
